@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-09-04">
+<meta name="versao" content="2026-11-15-01">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -559,7 +559,7 @@ header.top .btn:hover{border-color:var(--luz)}
           <label class="mom" for="c-oe">Oração</label>
           <select id="c-oe"></select>
           <label class="mom" for="c-misterio">Mistério da fé</label>
-          <select id="c-misterio"></select>
+          <div style="min-width:0"><select id="c-misterio"></select><p class="hint" id="misterio-proprio" hidden style="margin:4px 0 0"></p></div>
         </div>
         <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c-prefacio"> incluir o diálogo do Prefácio antes do Santo</label>
         <p class="hint" id="oe-atalho">Textos e aclamações das orações ficam na aba <a href="#oracoes" class="btn link">Orações</a>.</p>
@@ -1433,6 +1433,9 @@ function desenharCampos(){
 function atualizarOeUI(c){
   const oe = OES_PADRAO[c.oe];
   $("c-misterio").disabled = !S.editor || !oe || !!oe.proprio;
+  // OE V tem aclamação própria depois da consagração: no lugar da escolha, mostra qual entra no telão
+  $("c-misterio").hidden = !!oe?.proprio; $("misterio-proprio").hidden = !oe?.proprio;
+  if (oe?.proprio) $("misterio-proprio").textContent = `A ${oe.nome.replace("Oração Eucarística","Oração Eucarística")} tem aclamação própria depois da consagração, que já entra no telão: “${oe.ac[1]}”`;
   $("oe-atalho").hidden = !oe;
 }
 function lerCampos(){
