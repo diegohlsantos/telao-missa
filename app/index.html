@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-15-01">
+<meta name="versao" content="2026-11-15-02">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -559,7 +559,7 @@ header.top .btn:hover{border-color:var(--luz)}
           <label class="mom" for="c-oe">Oração</label>
           <select id="c-oe"></select>
           <label class="mom" for="c-misterio">Mistério da fé</label>
-          <div style="min-width:0"><select id="c-misterio"></select><p class="hint" id="misterio-proprio" hidden style="margin:4px 0 0"></p></div>
+          <select id="c-misterio"></select>
         </div>
         <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="c-prefacio"> incluir o diálogo do Prefácio antes do Santo</label>
         <p class="hint" id="oe-atalho">Textos e aclamações das orações ficam na aba <a href="#oracoes" class="btn link">Orações</a>.</p>
@@ -1335,7 +1335,7 @@ const OES_PADRAO = {
   "II":  {nome:"Oração Eucarística II", ac:["Enviai o vosso Espírito Santo!","[MISTÉRIO]","Aceitai, ó Senhor, a nossa oferta!","O Espírito nos una num só corpo!","Lembrai-vos, ó Pai, da vossa Igreja!","Concedei-lhes, ó Senhor, a luz eterna!","Amém!"]},
   "III": {nome:"Oração Eucarística III", ac:["Enviai o vosso Espírito Santo!","[MISTÉRIO]","Aceitai, ó Senhor, a nossa oferta!","O Espírito nos una num só corpo!","Fazei de nós uma perfeita oferenda!","Lembrai-vos, ó Pai, da vossa Igreja!","Amém!"]},
   "IV":  {nome:"Oração Eucarística IV", ac:["A todos socorrestes com bondade!","Por amor nos enviastes vosso Filho!","Enviai o vosso Espírito Santo!","[MISTÉRIO]","Aceitai, ó Senhor, a nossa oferta!","O Espírito nos una num só corpo!","Lembrai-vos, ó Pai, da vossa Igreja!","Concedei-lhes, ó Senhor, a luz eterna!","Amém!"]},
-  "V":   {nome:"Oração Eucarística V", proprio:true, ac:["Mandai vosso Espírito Santo!","Toda vez que comemos deste Pão, toda vez que bebemos deste Vinho, recordamos a paixão de Jesus Cristo e ficamos esperando sua vinda.","Recebei, ó Senhor, a nossa oferta!","O Espírito nos una num só corpo!","Caminhamos na estrada de Jesus!","Caminhamos na estrada de Jesus!","Esperamos entrar na vida eterna!","A todos dai a luz que não se apaga!","Amém!"]},
+  "V":   {nome:"Oração Eucarística V", ac:["Mandai vosso Espírito Santo!","[MISTÉRIO]","Recebei, ó Senhor, a nossa oferta!","O Espírito nos una num só corpo!","Caminhamos na estrada de Jesus!","Lembrai-vos, ó Pai, da vossa Igreja!","Esperamos entrar na vida eterna!","A todos dai a luz que não se apaga!","Amém!"]},
   "DC1": {nome:"Oração Eucarística para Diversas Circunstâncias I", ac:[...DC,"Concedei-lhes, ó Senhor, a luz eterna!","Amém!"]},
   "DC2": {nome:"Oração Eucarística para Diversas Circunstâncias II", ac:[...DC,"Concedei-lhes, ó Senhor, a luz eterna!","Amém!"]},
   "DC3": {nome:"Oração Eucarística para Diversas Circunstâncias III", ac:[...DC,"Ajudai-nos a criar um mundo novo!","Concedei-lhes, ó Senhor, a luz eterna!","Amém!"]},
@@ -1433,9 +1433,6 @@ function desenharCampos(){
 function atualizarOeUI(c){
   const oe = OES_PADRAO[c.oe];
   $("c-misterio").disabled = !S.editor || !oe || !!oe.proprio;
-  // OE V tem aclamação própria depois da consagração: no lugar da escolha, mostra qual entra no telão
-  $("c-misterio").hidden = !!oe?.proprio; $("misterio-proprio").hidden = !oe?.proprio;
-  if (oe?.proprio) $("misterio-proprio").textContent = `A ${oe.nome.replace("Oração Eucarística","Oração Eucarística")} tem aclamação própria depois da consagração, que já entra no telão: “${oe.ac[1]}”`;
   $("oe-atalho").hidden = !oe;
 }
 function lerCampos(){
