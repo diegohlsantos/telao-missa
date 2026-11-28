@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-28-01">
+<meta name="versao" content="2026-11-28-02">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,6 +309,14 @@ select.mv-bt{appearance:none;text-align:center}
 .sem-mus li i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--line);transform:translateY(-1px)}
 .sem-mus li.ok i{background:var(--ok)} .sem-mus li small{color:var(--muted)}
 .sem-mus .row{gap:8px}
+.busca-canto{position:relative}
+.sug-canto{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgb(0 0 0 / .22);max-height:min(320px,50vh);overflow:auto}
+.sug-canto li{padding:7px 10px;border-radius:7px;cursor:pointer;line-height:1.25}
+.sug-canto li b{display:block;font-size:.92rem}
+.sug-canto li small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug-canto li[aria-selected="true"],.sug-canto li:hover{background:var(--gold-soft)}
+.sug-canto .vazio{color:var(--muted);font-size:.85rem;cursor:default}
+.sug-canto .vazio:hover{background:none}
 .sug-cantos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:.82rem;color:var(--muted)}
 .sug-cantos button{font:inherit;font-weight:700;color:var(--ink);background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:999px;padding:3px 10px;cursor:pointer}
 .sug-cantos button:hover{border-color:var(--gold)}
@@ -1425,7 +1433,8 @@ function desenharCampos(){
   const box = $("campos"); if (box.dataset.ok) return; box.dataset.ok="1";
   box.innerHTML = CAMPOS_CANTO.map(k=>{
     const multi = MULTI.has(k);
-    const ctl = `<input type="text" id="c-${k}" list="lista-cantos" autocomplete="off">` + (multi ? `<input type="text" id="c-${k}__2" list="lista-cantos" autocomplete="off" placeholder="segundo canto (opcional)" style="margin-top:6px">` : "");
+    const campo = (id, extra) => `<div class="busca-canto"${extra||""}><input type="text" id="${id}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-sug"${id.endsWith("__2") ? ' placeholder="segundo canto (opcional)"' : ""}><ul class="sug-canto" id="${id}-sug" role="listbox" hidden></ul></div>`;
+    const ctl = campo("c-"+k) + (multi ? campo("c-"+k+"__2", ' style="margin-top:6px"') : "");
     return `<label class="mom" for="c-${k}">${esc(MOM[k].nome)}</label><div>${ctl}<span class="match" id="mt-${k}"></span><span class="sug-cantos editar" id="sg-${k}" hidden></span></div>`;
   }).join("");
 }
@@ -3340,6 +3349,46 @@ function sugerirCantos(linhas){
     el.hidden = false;
   }
 }
+/* Caixa de sugestões ao digitar o canto (substitui a lista do navegador) */
+(function(){
+  const box = $("campos"); let ativo = -1, itens = [], inpAtual = null, tSug = null;
+  const ulDe = inp => $(inp.id + "-sug");
+  const fechar = inp => { if (!inp) return; const ul = ulDe(inp); if (ul){ ul.hidden = true; ul.innerHTML = ""; } inp.setAttribute("aria-expanded","false"); ativo = -1; itens = []; };
+  const marcar = (inp, i) => { ativo = i; const ul = ulDe(inp); [...ul.querySelectorAll("li[role=option]")].forEach((li,j)=>{ li.setAttribute("aria-selected", j===i); if (j===i) li.scrollIntoView({block:"nearest"}); }); };
+  const escolher = (inp, s) => { inp.value = s.titulo; fechar(inp); inp.dataset.escolhido = "1"; inp.dispatchEvent(new Event("input", {bubbles:true})); };
+  function abrir(inp){
+    const q = inp.value.trim(), ul = ulDe(inp); if (!ul) return;
+    if (q.length < 2 || !S.songs?.length){ fechar(inp); return; }
+    const k = inp.id.replace(/^c-/, "").replace(/__2$/, "");
+    itens = candidatos(q, k).map(x=>x.song);
+    if (itens.length === 1 && norm(itens[0].titulo) === norm(q)){ fechar(inp); return; }  // já está escrito certinho
+    inpAtual = inp; ativo = -1;
+    ul.innerHTML = itens.length ? itens.map((s,i)=>{ const trecho = String((s.partes||[])[0]||"").split("\n").find(l=>l.trim()) || "";
+      return `<li role="option" id="${inp.id}-o${i}" aria-selected="false"><b>${esc(s.titulo)}</b><small>${esc([s.autor, trecho].filter(Boolean).join(" · "))}</small></li>`; }).join("")
+      : `<li class="vazio">Nenhum canto do acervo com “${esc(q)}”. Confira o nome ou cadastre na aba Acervo.</li>`;
+    ul.hidden = false; inp.setAttribute("aria-expanded","true");
+  }
+  box.addEventListener("input", e=>{
+    const inp = e.target.closest(".busca-canto input"); if (!inp) return;
+    if (inp.dataset.escolhido === "1"){ inp.dataset.escolhido = ""; return; }
+    clearTimeout(tSug); tSug = setTimeout(()=>abrir(inp), 120);
+  });
+  box.addEventListener("keydown", e=>{
+    const inp = e.target.closest(".busca-canto input"); if (!inp) return; const ul = ulDe(inp);
+    if (!ul || ul.hidden || !itens.length){ if (e.key==="ArrowDown" && inp.value.trim().length>=2){ abrir(inp); e.preventDefault(); } return; }
+    if (e.key==="ArrowDown"){ e.preventDefault(); e.stopPropagation(); marcar(inp, Math.min(itens.length-1, ativo+1)); }
+    else if (e.key==="ArrowUp"){ e.preventDefault(); e.stopPropagation(); marcar(inp, Math.max(0, ativo-1)); }
+    else if (e.key==="Enter"){ if (ativo>=0){ e.preventDefault(); escolher(inp, itens[ativo]); } else fechar(inp); }
+    else if (e.key==="Escape"){ e.stopPropagation(); fechar(inp); }
+    else if (e.key==="Tab"){ fechar(inp); }
+  }, true);
+  box.addEventListener("mousedown", e=>{
+    const li = e.target.closest(".sug-canto li[role=option]"); if (!li) return;
+    e.preventDefault(); const inp = $(li.closest(".sug-canto").id.replace(/-sug$/, "")); const i = [...li.parentNode.children].indexOf(li);
+    if (inp && itens[i]) escolher(inp, itens[i]);
+  });
+  box.addEventListener("focusout", e=>{ const inp = e.target.closest?.(".busca-canto input"); if (inp) setTimeout(()=>{ if (document.activeElement !== inp) fechar(inp); }, 150); });
+})();
 $("campos").addEventListener("click", e=>{
   const b = e.target.closest("[data-sug]"); if (!b || !S.editor) return;
   const campo = $("c-"+b.dataset.sug); if (!campo) return;
