@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-28-02">
+<meta name="versao" content="2026-11-29-01">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -510,7 +510,7 @@ header.top .btn:hover{border-color:var(--luz)}
       <div class="row editar" id="copiar-box" hidden>
         <span class="hint">Mesma liturgia em outra missa:</span>
         <select id="copiar-de" style="width:auto"></select>
-        <button class="btn" type="button" id="btn-copiar">Copiar cantos e capa</button>
+        <button class="btn" type="button" id="btn-copiar">Copiar desta missa…</button>
       </div>
       <div class="row">
         <label class="hint" for="c-evangelho_modo">Evangelho no telão</label>
@@ -989,6 +989,22 @@ header.top .btn:hover{border-color:var(--luz)}
     <input type="text" id="cel-link" readonly aria-label="Link do controle remoto" style="width:100%">
     <div class="row" style="justify-content:center"><button class="btn" type="button" id="cel-copiar">Copiar link</button><button class="btn primary" type="button" id="cel-fechar">Fechar</button></div>
     <p class="hint">Funciona com o telão aberto neste computador, com a mesma conta.</p>
+  </form>
+</dialog>
+
+<dialog id="dlg-copiar">
+  <form method="dialog" id="cp-form" style="display:flex;flex-direction:column;gap:12px;max-width:440px">
+    <h2 style="font-family:var(--display);font-weight:600;margin:0">O que copiar?</h2>
+    <p class="hint" style="margin:0" id="cp-de"></p>
+    <div style="display:grid;gap:8px">
+      <label class="chk"><input type="checkbox" id="cp-capa"> Capa e frase da capa</label>
+      <label class="chk"><input type="checkbox" id="cp-cantos"> Cantos (e gravações, se houver)</label>
+      <label class="chk"><input type="checkbox" id="cp-oe"> Oração eucarística, Mistério da fé e orações no roteiro</label>
+      <label class="chk"><input type="checkbox" id="cp-preces"> Preces da assembleia</label>
+      <label class="chk"><input type="checkbox" id="cp-avisos"> Avisos</label>
+    </div>
+    <p class="hint" style="margin:0">As leituras já são as mesmas: missas da mesma liturgia usam as leituras do dia sozinhas. O que não for marcado fica como está nesta missa.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="cp-cancelar">Cancelar</button><button class="btn primary" type="button" id="cp-ok">Copiar</button></div>
   </form>
 </dialog>
 
@@ -2990,13 +3006,38 @@ async function preencherCopiar(){
   $("copiar-box").hidden = !ok.length;
   $("copiar-de").innerHTML = ok.map(([d,h])=>`<option value="${d}|${h}">${fmtMissa(d,h)}</option>`).join("");
 }
-$("btn-copiar").onclick = async ()=>{
+// copiar de outra missa da mesma liturgia: a pessoa escolhe o que vem
+const GRUPOS_COPIA = {
+  capa: ["capa_url","capa_frase","capa_cobrir"],
+  cantos: [...CAMPOS_CANTO, "grav", "musicos"],
+  oe: ["oe","misterio","prefacio","oracoes_roteiro","evangelho_modo"],
+  preces: ["preces","preces_refrao"],
+  avisos: ["avisos","avisos_lista"],
+};
+const COPIA_PADRAO = {capa:true, cantos:false, oe:true, preces:true, avisos:true};
+$("btn-copiar").onclick = ()=>{
   if (!S.editor) return;
   const [d,h] = $("copiar-de").value.split("|"); if (!d) return;
-  const {data} = await sb.from("missas").select("campos,escolhas,separadores").eq("paroquia_id", PAR.id).eq("local", S.local).eq("data",d).eq("horario",h).maybeSingle();
-  if (!data) return;
-  aplicarMissa({...data}); S.missa.campos = {...S.missa.campos}; salvarMissa();
-  setSt("st-missa", `Copiado de ${fmtMissa(d,h)}. Ajuste o que for diferente.`, "ok");
+  let esc0 = COPIA_PADRAO; try{ esc0 = {...COPIA_PADRAO, ...JSON.parse(localStorage.getItem("telao-copia")||"{}")}; }catch{}
+  Object.keys(GRUPOS_COPIA).forEach(k=>$("cp-"+k).checked = !!esc0[k]);
+  $("cp-de").textContent = `Da missa de ${fmtMissa(d,h)} para a de ${fmtMissa(S.date,S.hora)}.`;
+  $("dlg-copiar").showModal();
+};
+$("cp-cancelar").onclick = ()=>$("dlg-copiar").close();
+$("cp-ok").onclick = async ()=>{
+  const [d,h] = $("copiar-de").value.split("|"); if (!d) return;
+  const quer = Object.fromEntries(Object.keys(GRUPOS_COPIA).map(k=>[k, $("cp-"+k).checked]));
+  try{ localStorage.setItem("telao-copia", JSON.stringify(quer)); }catch{}
+  if (!Object.values(quer).some(Boolean)){ $("dlg-copiar").close(); return; }
+  const {data} = await sb.from("missas").select("campos,escolhas").eq("paroquia_id", PAR.id).eq("local", S.local).eq("data",d).eq("horario",h).maybeSingle();
+  $("dlg-copiar").close();
+  if (!data){ setSt("st-missa", "Não encontrei a missa de origem.", "err"); return; }
+  const orig = data.campos || {}, campos = {...camposVazios(), ...(S.missa.campos||{})};
+  const nomes = {capa:"capa", cantos:"cantos", oe:"oração eucarística", preces:"preces", avisos:"avisos"};
+  for (const [g, chaves] of Object.entries(GRUPOS_COPIA)) if (quer[g]) chaves.forEach(k=>{ if (k in orig) campos[k] = orig[k]; });
+  const escolhas = quer.cantos ? {...(data.escolhas||{})} : (S.missa.escolhas||{});
+  aplicarMissa({campos, escolhas, separadores:$("sep").checked}); salvarMissa();
+  setSt("st-missa", `Copiado de ${fmtMissa(d,h)}: ${Object.keys(quer).filter(k=>quer[k]).map(k=>nomes[k]).join(", ")}.`, "ok");
 };
 $("hora").addEventListener("change", ()=>{
   if ($("hora").value === "outro"){ $("hora-outro").hidden = false; $("hora-outro").focus(); return; }
