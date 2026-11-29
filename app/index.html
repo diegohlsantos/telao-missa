@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-29-01">
+<meta name="versao" content="2026-11-29-02">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -999,6 +999,7 @@ header.top .btn:hover{border-color:var(--luz)}
     <div style="display:grid;gap:8px">
       <label class="chk"><input type="checkbox" id="cp-capa"> Capa e frase da capa</label>
       <label class="chk"><input type="checkbox" id="cp-cantos"> Cantos (e gravações, se houver)</label>
+      <p class="hint" id="cp-musicos" hidden style="margin:-4px 0 0 26px"></p>
       <label class="chk"><input type="checkbox" id="cp-oe"> Oração eucarística, Mistério da fé e orações no roteiro</label>
       <label class="chk"><input type="checkbox" id="cp-preces"> Preces da assembleia</label>
       <label class="chk"><input type="checkbox" id="cp-avisos"> Avisos</label>
@@ -3020,6 +3021,11 @@ $("btn-copiar").onclick = ()=>{
   const [d,h] = $("copiar-de").value.split("|"); if (!d) return;
   let esc0 = COPIA_PADRAO; try{ esc0 = {...COPIA_PADRAO, ...JSON.parse(localStorage.getItem("telao-copia")||"{}")}; }catch{}
   Object.keys(GRUPOS_COPIA).forEach(k=>$("cp-"+k).checked = !!esc0[k]);
+  // regra: cantos enviados pelos músicos nesta missa nunca são substituídos pela cópia
+  const env = S.missa?.campos?.musicos_envio;
+  $("cp-cantos").disabled = !!env?.em; if (env?.em) $("cp-cantos").checked = false;
+  $("cp-musicos").hidden = !env?.em;
+  if (env?.em) $("cp-musicos").textContent = `Os músicos${env.nome ? " (" + env.nome + ")" : ""} já enviaram os cantos desta missa pelo link. Eles ficam como estão.`;
   $("cp-de").textContent = `Da missa de ${fmtMissa(d,h)} para a de ${fmtMissa(S.date,S.hora)}.`;
   $("dlg-copiar").showModal();
 };
@@ -3027,7 +3033,9 @@ $("cp-cancelar").onclick = ()=>$("dlg-copiar").close();
 $("cp-ok").onclick = async ()=>{
   const [d,h] = $("copiar-de").value.split("|"); if (!d) return;
   const quer = Object.fromEntries(Object.keys(GRUPOS_COPIA).map(k=>[k, $("cp-"+k).checked]));
-  try{ localStorage.setItem("telao-copia", JSON.stringify(quer)); }catch{}
+  const travado = !!S.missa?.campos?.musicos_envio?.em;
+  if (travado) quer.cantos = false;
+  try{ const ant = JSON.parse(localStorage.getItem("telao-copia")||"{}"); localStorage.setItem("telao-copia", JSON.stringify(travado ? {...quer, cantos: !!ant.cantos} : quer)); }catch{}
   if (!Object.values(quer).some(Boolean)){ $("dlg-copiar").close(); return; }
   const {data} = await sb.from("missas").select("campos,escolhas").eq("paroquia_id", PAR.id).eq("local", S.local).eq("data",d).eq("horario",h).maybeSingle();
   $("dlg-copiar").close();
