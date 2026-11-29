@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-29-03">
+<meta name="versao" content="2026-11-29-04">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,6 +131,8 @@ dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
 .s-resp{color:var(--s-hc)}
 .s-strong{color:var(--s-hc);font-weight:700}
 .s-refrao{color:var(--s-rc,var(--s-hc))}
+.s-br{color:#FFFFFF}
+.s-am{color:var(--s-am,#FFD43B)}
 /* oração eucarística: título pequeno no alto, resposta grande no centro */
 .sbox .oe-head{margin-bottom:0}
 .oe-head .s-title{font-size:calc(.55em * var(--s-tsc));line-height:1.15}
@@ -1058,7 +1060,7 @@ header.top .btn:hover{border-color:var(--luz)}
     </div>
     <div class="field">
       <label class="label" for="ed-partes">Letra — cole a letra inteira; o sistema divide em slides (separados por ---)</label>
-      <p class="hint" style="margin:0 0 6px">Refrão: se ele aparece só uma vez na letra, comece a estrofe com “Refrão:” — no telão ele fica colorido e é repetido depois das outras estrofes.</p>
+      <p class="hint" style="margin:0 0 6px">Refrão: se ele aparece só uma vez na letra, comece a estrofe com “Refrão:” — no telão ele fica colorido e é repetido depois das outras estrofes.<br>Cor de uma linha: comece a linha com <b>(br)</b> para ela sair inteira em branco ou com <b>(am)</b> para sair inteira em amarelo. A marcação não aparece no telão.</p>
       <textarea id="ed-partes" placeholder="Cole aqui a letra copiada do site ou do folheto. Ela é formatada sozinha: estrofes viram slides, linhas de cifra saem e o texto fica em maiúsculas."></textarea>
       <div class="row editar" style="justify-content:space-between">
         <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ed-mai" checked> tudo em maiúsculas</label>
@@ -1250,12 +1252,19 @@ function paginar({head="", tail="", units, corpo, headSempre=false, mid=false}){
 }
 function unidadesTexto(texto){ return texto.replace(/\n+/g," ").split(/(?<=[.!?;:”"’])\s+/).filter(Boolean).map(t=>({t, sep:" "})); }
 const MR = "\u2063"; // marca invisível: linha de refrão
-function linhaLetra(l){ return l.startsWith(MR) ? `<span class="s-refrao">${esc(l.slice(1))}</span>` : esc(l); }
+// marcações de cor no começo da linha: (br) linha inteira em branco, (am) linha inteira em amarelo — ganham do refrão
+const RE_COR = /^\s*\((br|am)\)\s*/i;
+function linhaLetra(l){
+  const refrao = l.startsWith(MR); if (refrao) l = l.slice(1);
+  const m = l.match(RE_COR);
+  if (m) return `<span class="${m[1].toLowerCase()==="am" ? "s-am" : "s-br"}">${esc(l.slice(m[0].length))}</span>`;
+  return refrao ? `<span class="s-refrao">${esc(l)}</span>` : esc(l);
+}
 function corpoLetra(t){ return `<div class="s-lyr">${String(t).split(/\n\s*\n/).map(e=>`<div class="est">${e.split("\n").map(linhaLetra).join("\n")}</div>`).join("")}</div>`; }
 
 /* refrão: linhas que se repetem em estrofes diferentes, ou estrofe marcada com "Refrão:" */
 const RE_ROT_REFRAO = /^\s*(refr[aã]o|ref\.?|r\.?)\s*[:\-–—)]\s*/i;
-function normLinha(l){ return norm(l.replace(/\((?:\s*\d+\s*x|bis)\s*\)/gi,"").replace(RE_ROT_REFRAO,"")).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); }
+function normLinha(l){ return norm(l.replace(RE_COR,"").replace(/\((?:\s*\d+\s*x|bis)\s*\)/gi,"").replace(RE_ROT_REFRAO,"")).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); }
 function parecidas(a, b){
   if (a===b) return true;
   const A=a.split(" "), B=b.split(" "); if (A.length<4 || B.length<4) return false;

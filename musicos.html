@@ -335,7 +335,7 @@ function desenharVivo(p){
     if (ultimoCanto !== s.id + "|" + usarCifra){
       ultimoCanto = s.id + "|" + usarCifra;
       $("v-musica").className = "v-musica" + (usarCifra ? " cifra" : "");
-      $("v-musica").textContent = usarCifra ? s.cifra : (s.partes || []).join("\n\n").replace(/\u2063/g, "").replace(/^refr[aã]o:\s*/gim, "");
+      $("v-musica").textContent = usarCifra ? s.cifra : (s.partes || []).join("\n\n").replace(/\u2063/g, "").replace(/^refr[aã]o:\s*/gim, "").replace(/^\s*\((br|am)\)\s*/gim, "");
     }
     $("v-musica").hidden = false;
     destacarAtual(p.linhas || []);
