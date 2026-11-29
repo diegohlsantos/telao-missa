@@ -16,3 +16,4 @@
 --   em missas (PK paroquia_id, local, data, horario), intencoes, pedidos_cantos (unique com local); agenda em config id 'agenda:<id>'.
 --   Apagar comunidade apaga missas, intenções, pedidos e agenda dela. pedido_cantos_criar(..., p_local).
 --   public.leituras_paroquia (paroquia_id, data, dados): correção manual só da paróquia; correções antigas da paróquia 1 copiadas.
+-- cantos_revisados (29/11/2026): musicas.revisado_em, musicas.revisado_por (bolinha verde de "revisado" no acervo e no roteiro).

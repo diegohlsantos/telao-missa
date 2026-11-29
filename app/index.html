@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-29-02">
+<meta name="versao" content="2026-11-29-03">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -309,6 +309,12 @@ select.mv-bt{appearance:none;text-align:center}
 .sem-mus li i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--line);transform:translateY(-1px)}
 .sem-mus li.ok i{background:var(--ok)} .sem-mus li small{color:var(--muted)}
 .sem-mus .row{gap:8px}
+.rev{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin-right:7px;vertical-align:-3px;border-radius:5px;border:1.5px solid var(--muted);background:transparent;padding:0;cursor:pointer}
+.rev.ok{border-color:var(--ok)}
+.rev.ok::after,.rev-mini::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.rev:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+span.rev:not([data-rev]){cursor:default}
+.rev-mini{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--ok);vertical-align:-2px}
 .busca-canto{position:relative}
 .sug-canto{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgb(0 0 0 / .22);max-height:min(320px,50vh);overflow:auto}
 .sug-canto li{padding:7px 10px;border-radius:7px;cursor:pointer;line-height:1.25}
@@ -1058,6 +1064,10 @@ header.top .btn:hover{border-color:var(--luz)}
         <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ed-mai" checked> tudo em maiúsculas</label>
         <span class="row"><span class="status" id="ed-fmt-st"></span><button class="btn" type="button" id="ed-fmt">Formatar de novo</button></span>
       </div>
+    </div>
+    <div class="field editar" style="margin:0">
+      <label class="chk"><input type="checkbox" id="ed-revisado"> <span class="rev-mini" aria-hidden="true"></span> Revisado: letra e formatação conferidas para o telão</label>
+      <span class="hint" id="ed-revisado-info" style="margin-left:26px"></span>
     </div>
     <details class="field" id="ed-cifra-box">
       <summary class="label" style="cursor:pointer">Cifra para os músicos (opcional)</summary>
@@ -2182,7 +2192,7 @@ function desenharRoteiro(){
       const rot = s => `${s.titulo}${s.autor?" — "+s.autor:""} · “${s.partes[0].replace(/\s+/g," ").slice(0,38)}…”`;
       const opts = it.cands.map(c=>`<option value="${esc(c.song.id)}" ${c.song.id===it.song.id?"selected":""}>${esc(rot(c.song))}</option>`).join("");
       const has = it.cands.some(c=>c.song.id===it.song.id);
-      what = `<div class="t">${esc(it.song.titulo)} ${it.song.partes.length>1?`<span class="chip">${it.song.partes.length} slides</span>`:""}</div>
+      what = `<div class="t">${marcaRevisado(it.song)}${esc(it.song.titulo)} ${it.song.partes.length>1?`<span class="chip">${it.song.partes.length} slides</span>`:""}</div>
         <div class="s">${it.song.autor?esc(it.song.autor)+" · ":""}você escreveu “${esc(it.q)}”</div>
         ${it.cands.length>1||!has?`<select data-chave="${esc(it.chave)}" aria-label="Trocar canto" ${S.editor?"":"disabled"}>${has?"":`<option value="${esc(it.song.id)}" selected>${esc(it.song.titulo)}</option>`}${opts}</select>`:""}
         ${semMusicos() ? linhaGravacao(it) : ""}`;
@@ -2692,13 +2702,30 @@ function desenharAcervo(){
   const frag = document.createDocumentFragment();
   lista.slice(0,300).forEach(s=>{
     const b=document.createElement("button"); b.type="button"; b.className="song"; b.dataset.id=s.id;
-    b.innerHTML = `<span class="t">${esc(s.titulo)}</span><span class="s">${s.autor?esc(s.autor)+" · ":""}${s.partes.length>1?s.partes.length+" slides · ":""}${esc(s.partes[0].slice(0,110))}</span>`;
+    b.innerHTML = `<span class="t">${marcaRevisado(s)}${esc(s.titulo)}</span><span class="s">${s.autor?esc(s.autor)+" · ":""}${s.partes.length>1?s.partes.length+" slides · ":""}${esc(s.partes[0].slice(0,110))}</span>`;
     frag.appendChild(b);
   });
   box.appendChild(frag);
   if (lista.length>300) box.insertAdjacentHTML("beforeend",`<p class="hint" style="grid-column:1/-1">Mostrando 300. Use a busca para achar os demais.</p>`);
 }
 $("busca").addEventListener("input", desenharAcervo);
+/* Canto revisado: bolinha verde no quadradinho, marcada por qualquer operador */
+function quemSou(){ return (S.user?.email || "").split("@")[0] || "equipe"; }
+function infoRevisado(s){ return s?.revisado_em ? `Revisado por ${s.revisado_por || "equipe"} em ${new Date(s.revisado_em).toLocaleDateString("pt-BR")}.` : "Ainda não revisado."; }
+function marcaRevisado(s){
+  const ok = !!s?.revisado_em, tit = ok ? infoRevisado(s) + (S.editor ? " Toque para desmarcar." : "") : (S.editor ? "Marcar como revisado" : "Ainda não revisado");
+  // span com papel de botão: o canto no acervo já é um botão, e botão dentro de botão quebra a página
+  return S.editor ? `<span role="button" tabindex="0" class="rev${ok?" ok":""}" data-rev="${esc(s.id)}" title="${esc(tit)}" aria-label="${esc(tit)}" aria-pressed="${ok}"></span>`
+                  : (ok ? `<span class="rev ok" title="${esc(tit)}" aria-label="Revisado"></span>` : "");
+}
+async function alternarRevisado(id){
+  const s = S.songById.get(id); if (!s || !S.editor) return;
+  const novo = s.revisado_em ? {revisado_em:null, revisado_por:null} : {revisado_em:new Date().toISOString(), revisado_por:quemSou()};
+  try{ await gravarCanto({...s, ...novo}); }catch(err){ setSt("st-missa", "Não consegui marcar o canto. " + erroAmigavel(err), "err"); }
+}
+// captura antes dos outros cliques (abrir o canto, projetar o momento)
+document.addEventListener("click", e=>{ const b = e.target.closest("[data-rev]"); if (!b) return; e.preventDefault(); e.stopPropagation(); alternarRevisado(b.dataset.rev); }, true);
+document.addEventListener("keydown", e=>{ const b = e.target.closest?.("[data-rev]"); if (!b || (e.key!=="Enter" && e.key!==" ")) return; e.preventDefault(); e.stopPropagation(); alternarRevisado(b.dataset.rev); }, true);
 $("songs").addEventListener("click", e=>{ const b=e.target.closest(".song"); if (b) editar(S.songById.get(b.dataset.id)); });
 
 $("btn-nova").onclick = ()=>editar(null);
@@ -2748,7 +2775,7 @@ $("ed-mai").addEventListener("change", ()=>{ if ($("ed-partes").value.trim()) $(
 function editar(song){
   editando = song; $("ed-h").textContent = !S.editor ? "Letra do canto" : song ? "Editar canto" : "Novo canto";
   ["ed-tit","ed-aut","ed-partes"].forEach(id=>$(id).readOnly=!S.editor); $("ed-save").hidden=!S.editor;
-  setSt("ed-fmt-st","",""); $("ed-tit").value = song?.titulo||""; $("ed-aut").value=song?.autor||""; $("ed-partes").value = (song?.partes||[]).join("\n---\n"); $("ed-cifra").value = song?.cifra || ""; $("ed-cifra-box").open = !!song?.cifra;
+  setSt("ed-fmt-st","",""); $("ed-tit").value = song?.titulo||""; $("ed-aut").value=song?.autor||""; $("ed-partes").value = (song?.partes||[]).join("\n---\n"); $("ed-cifra").value = song?.cifra || ""; $("ed-revisado").checked = !!song?.revisado_em; $("ed-revisado-info").textContent = infoRevisado(song); $("ed-cifra-box").open = !!song?.cifra;
   $("ed-del").hidden = !song || !S.editor; $("ed-conf").hidden = true; $("ed-del").dataset.arm="";
   $("dlg").showModal();
 }
@@ -2759,7 +2786,8 @@ $("ed-form").addEventListener("submit", async e=>{
   const partes = $("ed-partes").value.split(/\n\s*-{3,}\s*\n/).map(s=>s.trim()).filter(Boolean);
   if (!partes.length){ $("ed-partes").focus(); return; }
   const cifra = $("ed-cifra").value.replace(/\s+$/,"") || null;
-  const song = editando ? {...editando, titulo, autor:$("ed-aut").value.trim(), partes, cifra} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), titulo, autor:$("ed-aut").value.trim(), partes, origem:"manual", cifra};
+  const rev = $("ed-revisado").checked ? {revisado_em:new Date().toISOString(), revisado_por:quemSou()} : {revisado_em:null, revisado_por:null};
+  const song = editando ? {...editando, titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), titulo, autor:$("ed-aut").value.trim(), partes, origem:"manual", cifra, ...rev};
   $("ed-save").disabled=true;
   try{ await gravarCanto(song); $("dlg").close(); }catch(err){ $("ed-conf").hidden=false; $("ed-conf").textContent = err?.code==="invalid_argument" ? "Sem permissão para editar o acervo." : "Não consegui salvar. Tente de novo."; }
   $("ed-save").disabled=false;
@@ -2787,7 +2815,7 @@ function erroAmigavel(e){
 
 /* ---------- acervo ---------- */
 function aplicarSongs(rows){
-  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null}; indexar(s); return s; });
+  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null}; indexar(s); return s; });
   all.sort((a,b)=>a.titulo.localeCompare(b.titulo,"pt-BR"));
   S.songs = all; S.songById = new Map(all.map(s=>[s.id,s]));
   const nomes = [...new Set(all.map(s=>s.titulo + (s.autor ? " — " + s.autor : "")))];
@@ -2798,7 +2826,7 @@ function aplicarSongs(rows){
 async function carregarAcervo(){
   const rows=[]; const passo=1000;
   for (let i=0;;i+=passo){
-    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
+    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
     if (error){ $("acervo-info").textContent="Não consegui abrir o acervo. Recarregue a página."; return; }
     rows.push(...data); if (data.length < passo) break;
   }
@@ -2809,7 +2837,7 @@ function recarregarAcervoEmBreve(){ clearTimeout(tAcervo); tAcervo=setTimeout(ca
 
 async function gravarCanto(song){
   const antes = S.songById.get(song.id);
-  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null,
+  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null,
     paroquia_id: antes ? (antes.paroquia_id ?? null) : (PAR.curadora ? null : PAR.id)};
   if (antes && antes.paroquia_id == null && !PAR.curadora){ body.id = song.id + "-" + PAR.slug; body.paroquia_id = PAR.id; } // versão local de um canto comum
   const {error} = await sb.from("musicas").upsert(body);
@@ -3413,7 +3441,7 @@ function sugerirCantos(linhas){
     if (itens.length === 1 && norm(itens[0].titulo) === norm(q)){ fechar(inp); return; }  // já está escrito certinho
     inpAtual = inp; ativo = -1;
     ul.innerHTML = itens.length ? itens.map((s,i)=>{ const trecho = String((s.partes||[])[0]||"").split("\n").find(l=>l.trim()) || "";
-      return `<li role="option" id="${inp.id}-o${i}" aria-selected="false"><b>${esc(s.titulo)}</b><small>${esc([s.autor, trecho].filter(Boolean).join(" · "))}</small></li>`; }).join("")
+      return `<li role="option" id="${inp.id}-o${i}" aria-selected="false"><b>${s.revisado_em ? '<span class="rev-mini" title="Revisado"></span> ' : ""}${esc(s.titulo)}</b><small>${esc([s.autor, trecho].filter(Boolean).join(" · "))}</small></li>`; }).join("")
       : `<li class="vazio">Nenhum canto do acervo com “${esc(q)}”. Confira o nome ou cadastre na aba Acervo.</li>`;
     ul.hidden = false; inp.setAttribute("aria-expanded","true");
   }
