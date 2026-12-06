@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-06-01">
+<meta name="versao" content="2026-12-06-02">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,6 +317,43 @@ select.mv-bt{appearance:none;text-align:center}
 .rev:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
 span.rev:not([data-rev]){cursor:default}
 .rev-mini{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--ok);vertical-align:-2px}
+#dlg.ve-on{width:min(1120px,calc(100vw - 32px))}
+.ve{display:flex;flex-direction:column;gap:8px}
+.ve-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ve-bar button,.ve-acoes button{font:600 .85rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.ve-bar button:hover,.ve-acoes button:hover{border-color:var(--gold)}
+.ve-bar button:focus-visible,.ve-acoes button:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.ve-cor{width:12px;height:12px;border-radius:3px;border:1px solid rgb(0 0 0 / .35)}
+.ve-sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.ve-corpo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:760px){.ve-corpo{grid-template-columns:minmax(0,1fr)}.ve-lado{order:2}}
+.ve-lado{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ve-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto}
+@media (max-width:760px){.ve-lista{flex-direction:row;overflow-x:auto;max-height:none}.ve-lista li{min-width:150px}}
+.ve-lista li{position:relative;background:#0c0d10;color:#fff;border:2px solid transparent;border-radius:8px;padding:6px 8px 6px 26px;font:600 .62rem/1.3 var(--body);text-transform:uppercase;cursor:pointer;min-height:54px;white-space:pre-line;overflow:hidden;max-height:92px}
+.ve-lista li.atual{border-color:var(--gold)}
+.ve-lista li.arrastando{opacity:.4}
+.ve-lista li.alvo{box-shadow:0 -3px 0 var(--gold)}
+.ve-lista li .n{position:absolute;left:7px;top:6px;color:#9aa1ad;font-weight:700}
+.ve-lista li .grande{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#F2C14E}
+.ve-lista li .am{color:#FFD43B}.ve-lista li .rf{color:var(--s-rc,#FFD43B)}
+.ve-acoes{display:flex;flex-wrap:wrap;gap:6px}
+.ve-centro{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ve-stage{width:min(100%, calc(44vh * var(--s-arn)));max-width:100%;margin:0 auto;border-radius:8px}
+.ve-sbox .s-lyr{width:100%}
+.ve-ed{position:relative;width:100%;outline:none;white-space:pre-wrap;min-height:1.3em;cursor:text;caret-color:var(--s-hc,#FFD43B)}
+.ve-ed.vazio::before{content:"Escreva ou cole a letra aqui";position:absolute;inset:0 0 auto;opacity:.38;pointer-events:none}
+.ve-ed[contenteditable="false"]{cursor:default}
+.ve-l{min-height:1.2em}
+.ve-l[data-ref="1"]{color:var(--s-rc,var(--s-hc));box-shadow:-.35em 0 0 -.25em var(--s-rc,var(--s-hc))}
+.ve-l[data-cor="br"]{color:#fff}
+.ve-l[data-cor="am"]{color:var(--s-am,#FFD43B)}
+.ve-info{margin:0}
+.ve-info.alerta{color:var(--warn)}
+#ve-tela{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:var(--s-bg,#000);cursor:pointer}
+#ve-tela[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ve-tela::backdrop{background:#000}
+#ve-tela p{position:absolute;bottom:12px;margin:0;color:#8b919c;font:13px var(--body)}
 .busca-canto{position:relative}
 .sug-canto{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgb(0 0 0 / .22);max-height:min(320px,50vh);overflow:auto}
 .sug-canto li{padding:7px 10px;border-radius:7px;cursor:pointer;line-height:1.25}
@@ -1059,12 +1096,49 @@ header.top .btn:hover{border-color:var(--luz)}
       <div class="field"><label class="label" for="ed-aut">Grupo ou autor</label><input type="text" id="ed-aut"></div>
     </div>
     <div class="field">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="label" style="margin:0">Slides do canto</span>
+        <button class="btn link" type="button" id="ve-modo">Editar como texto</button>
+      </div>
+      <div class="ve" id="ve">
+        <div class="ve-bar editar" role="toolbar" aria-label="Formatação do canto">
+          <button type="button" data-ve="br" title="Deixa as linhas selecionadas em branco"><i class="ve-cor" style="background:#fff"></i>Branco</button>
+          <button type="button" data-ve="am" title="Deixa as linhas selecionadas em amarelo"><i class="ve-cor" style="background:#FFD43B"></i>Amarelo</button>
+          <button type="button" data-ve="normal" title="Volta as linhas selecionadas para a cor normal">Cor normal</button>
+          <span class="ve-sep"></span>
+          <button type="button" data-ve="refrao" title="Marca a estrofe onde está o cursor como refrão: fica colorida e é repetida depois das outras estrofes">Refrão</button>
+          <span class="ve-sep"></span>
+          <button type="button" data-ve="dividir" title="O slide novo começa na linha onde está o cursor">Dividir aqui</button>
+          <button type="button" data-ve="juntar" title="Junta este slide com o próximo">Juntar com o próximo</button>
+          <span class="ve-sep"></span>
+          <button type="button" data-ve="maiusc" title="Tudo em maiúsculas">AA</button>
+          <button type="button" data-ve="frase" title="Só a primeira letra de cada linha em maiúscula">Aa</button>
+          <button type="button" data-ve="limpar" title="Tira cifras, numeração de slide e espaços sobrando">Limpar</button>
+          <span class="ve-sep"></span>
+          <button type="button" data-ve="desfazer" title="Desfazer" aria-label="Desfazer">↶</button>
+          <button type="button" data-ve="refazer" title="Refazer" aria-label="Refazer">↷</button>
+          <button type="button" data-ve="tela" title="Mostra o slide em tela cheia, como no telão">Ver no telão</button>
+        </div>
+        <div class="ve-corpo">
+          <div class="ve-lado">
+            <ol class="ve-lista" id="ve-lista" aria-label="Slides"></ol>
+            <div class="ve-acoes editar"><button type="button" data-ve="novo">+ Novo slide</button><button type="button" data-ve="duplicar">Duplicar</button><button type="button" data-ve="excluir">Excluir</button></div>
+          </div>
+          <div class="ve-centro">
+            <div class="stage ve-stage" id="ve-stage"><div class="sbox ve-sbox" id="ve-sbox"><div class="s-lyr"><div class="ve-ed" id="ve-ed" contenteditable="true" spellcheck="true" aria-label="Texto do slide"></div></div></div></div>
+            <p class="hint ve-info" id="ve-info" aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Cole a letra no slide vazio e ela já se divide em slides. Selecione linhas e use Branco, Amarelo ou Refrão. As linhas que se repetem em estrofes diferentes continuam virando refrão sozinhas.</p>
+      </div>
+      <div id="ve-texto" hidden>
       <label class="label" for="ed-partes">Letra — cole a letra inteira; o sistema divide em slides (separados por ---)</label>
       <p class="hint" style="margin:0 0 6px">Refrão: se ele aparece só uma vez na letra, comece a estrofe com “Refrão:” — no telão ele fica colorido e é repetido depois das outras estrofes.<br>Cor de uma linha: comece a linha com <b>(br)</b> para ela sair inteira em branco ou com <b>(am)</b> para sair inteira em amarelo. A marcação não aparece no telão.</p>
       <textarea id="ed-partes" placeholder="Cole aqui a letra copiada do site ou do folheto. Ela é formatada sozinha: estrofes viram slides, linhas de cifra saem e o texto fica em maiúsculas."></textarea>
       <div class="row editar" style="justify-content:space-between">
         <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ed-mai" checked> tudo em maiúsculas</label>
         <span class="row"><span class="status" id="ed-fmt-st"></span><button class="btn" type="button" id="ed-fmt">Formatar de novo</button></span>
+      </div>
       </div>
     </div>
     <div class="field editar" style="margin:0">
@@ -1083,6 +1157,7 @@ header.top .btn:hover{border-color:var(--luz)}
   </form>
 </dialog>
 
+<dialog id="ve-tela" aria-label="Prévia no telão"><div class="stage" id="ve-tstage"><div class="sbox" id="ve-tsbox"></div></div><p>Clique ou aperte Esc para voltar</p></dialog>
 <div id="offline" role="status" hidden>Sem internet. A missa continua com o que já foi carregado.</div>
 <div id="proj" hidden>
   <button type="button" id="proj-cheia" hidden style="position:absolute;z-index:3;inset:auto 0 0 0;margin:0 auto 6vh;width:max-content;padding:14px 22px;border-radius:999px;border:1px solid rgb(255 255 255 / .3);background:rgb(20 24 32 / .9);color:#fff;font:16px var(--body);cursor:pointer">Clique para tela cheia — ou leve esta guia ao projetor e aperte F11</button>
@@ -2789,18 +2864,199 @@ $("ed-partes").addEventListener("paste", e=>{
 $("ed-fmt").onclick = ()=>aplicarFormato(dividirPartes($("ed-partes").value).join("\n\n"));
 $("ed-mai").addEventListener("change", ()=>{ if ($("ed-partes").value.trim()) $("ed-fmt").click(); });
 
+/* ---------------- Editor visual de slides (acervo) ----------------
+   Mostra o canto como no telão e grava no mesmo formato de sempre:
+   slides separados por ---, "Refrão:" no começo da estrofe, (br)/(am) no começo da linha. */
+const VE = {slides:[], cur:0, hist:[], fut:[], ativo:false, tInput:null};
+const veEd = $("ve-ed");
+const slideVazio = () => ({blocos:[{ref:false, linhas:[{t:"", cor:""}]}]});
+function veParse(texto){
+  const ps = dividirPartes(texto);
+  return (ps.length ? ps : [""]).map(p=>({blocos: String(p).split(/\n\s*\n/).map(b=>{
+    const ls = b.split("\n"); let ref = false;
+    if (RE_ROT_REFRAO.test(ls[0]||"") && /refr|ref/i.test((ls[0]||"").slice(0,8))){ ref = true; ls[0] = ls[0].replace(RE_ROT_REFRAO, ""); }
+    return {ref, linhas: ls.map(l=>{ const m = l.match(RE_COR); return {t: m ? l.slice(m[0].length) : l, cor: m ? m[1].toLowerCase() : ""}; })};
+  })}));
+}
+function veTextoSlide(s){
+  return s.blocos.map(b=>({...b, linhas:b.linhas.filter(l=>l.t.trim())})).filter(b=>b.linhas.length)
+    .map(b=>b.linhas.map((l,i)=>(b.ref && i===0 ? "Refrão: " : "") + (l.cor ? `(${l.cor}) ` : "") + l.t.trim()).join("\n")).join("\n\n");
+}
+function veSerial(){ return VE.slides.map(veTextoSlide).filter(Boolean).join("\n---\n"); }
+function veHtmlSlide(s){
+  return s.blocos.map((b,bi)=>(bi ? `<div class="ve-l"><br></div>` : "") + b.linhas.map(l=>`<div class="ve-l"${l.cor?` data-cor="${l.cor}"`:""}${b.ref?' data-ref="1"':""}>${l.t ? esc(l.t) : "<br>"}</div>`).join("")).join("");
+}
+function veNormalizar(){
+  // o navegador às vezes deixa texto solto ou divs aninhadas: tudo vira uma linha por div
+  [...veEd.childNodes].forEach(n=>{
+    if (n.nodeType===3){ if (!n.textContent.length){ n.remove(); return; } const d=document.createElement("div"); d.className="ve-l"; n.replaceWith(d); d.appendChild(n); }
+    else if (n.nodeType===1 && n.tagName==="BR"){ const d=document.createElement("div"); d.className="ve-l"; d.innerHTML="<br>"; n.replaceWith(d); }
+    else if (n.nodeType===1){ n.classList.add("ve-l"); n.querySelectorAll("div,p").forEach(f=>{ n.after(f); f.classList.add("ve-l"); }); }
+  });
+  if (!veEd.children.length) veEd.innerHTML = `<div class="ve-l"><br></div>`;
+  veEd.classList.toggle("vazio", !(veEd.textContent||"").trim());
+}
+function veLerDe(divs){
+  const blocos = []; let cur = null;
+  for (const d of divs){
+    const tx = (d.textContent||"").replace(/ /g," ");
+    if (!tx.trim()){ cur = null; continue; }
+    if (!cur){ cur = {ref:false, linhas:[]}; blocos.push(cur); }
+    if (d.dataset.ref==="1") cur.ref = true;
+    cur.linhas.push({t: tx.replace(/\s+$/,""), cor: d.dataset.cor || ""});
+  }
+  return blocos.length ? {blocos} : slideVazio();
+}
+function veLer(){ if (!VE.ativo) return; veNormalizar(); VE.slides[VE.cur] = veLerDe([...veEd.children]); }
+function veMostrar(){
+  const s = VE.slides[VE.cur] || slideVazio();
+  veEd.innerHTML = veHtmlSlide(s) || `<div class="ve-l"><br></div>`;
+  veEd.contentEditable = S.editor ? "true" : "false";
+  veEd.classList.toggle("vazio", !(veEd.textContent||"").trim());
+  veMiniaturas(); veMedir();
+}
+function veMiniaturas(){
+  $("ve-lista").innerHTML = VE.slides.map((s,i)=>{
+    const txt = s.blocos.map(b=>b.linhas.map(l=>`<span class="${l.cor==="am"?"am":b.ref&&l.cor!=="br"?"rf":""}">${esc(l.t)}</span>`).join("\n")).join("\n\n");
+    const grande = !cabe(corpoLetra(veTextoSlide(s)));
+    return `<li draggable="${S.editor}" data-i="${i}" class="${i===VE.cur?"atual":""}" title="Slide ${i+1}${grande?" — texto grande, a letra vai diminuir":""}"><span class="n">${i+1}</span>${grande?'<span class="grande" aria-label="texto grande"></span>':""}${txt || '<span style="opacity:.5">vazio</span>'}</li>`;
+  }).join("");
+}
+function veMedir(){
+  const st = $("ve-stage"), box = $("ve-sbox"); if (!st.clientHeight) return;
+  ajustar(box, st);
+  const base = tamanhoBase(st.clientHeight), fs = parseFloat(box.style.fontSize)||base;
+  const grande = fs < base * 0.8;
+  $("ve-info").textContent = `Slide ${VE.cur+1} de ${VE.slides.length} · ` + (grande ? "texto grande: a letra vai diminuir no telão. Use “Dividir aqui”." : "cabe no telão.");
+  $("ve-info").className = "hint ve-info" + (grande ? " alerta" : "");
+}
+function veGuardar(){ VE.hist.push(JSON.stringify({s:VE.slides, c:VE.cur})); if (VE.hist.length > 60) VE.hist.shift(); VE.fut = []; }
+function veMudou(){ veMiniaturas(); veMedir(); }
+function veIr(i){ veLer(); VE.cur = Math.max(0, Math.min(VE.slides.length-1, i)); veMostrar(); }
+function veAbrir(texto){
+  VE.ativo = true; VE.slides = veParse(texto); VE.cur = 0; VE.hist = []; VE.fut = [];
+  $("ve").hidden = false; $("ve-texto").hidden = true; $("ve-modo").textContent = "Editar como texto";
+  $("dlg").classList.add("ve-on"); veMostrar(); requestAnimationFrame(veMedir);
+}
+function veFechar(){ veLer(); $("ed-partes").value = veSerial(); VE.ativo = false; $("ve").hidden = true; $("ve-texto").hidden = false; $("ve-modo").textContent = "Voltar ao editor visual"; $("dlg").classList.remove("ve-on"); }
+$("ve-modo").onclick = ()=>{ if (VE.ativo) veFechar(); else veAbrir($("ed-partes").value); };
+function linhasSelecionadas(){
+  const sel = getSelection(); if (!sel.rangeCount) return [];
+  const topo = n=>{ while (n && n.parentNode !== veEd) n = n.parentNode; return n && n.nodeType===1 ? n : null; };
+  const a = topo(sel.anchorNode), b = topo(sel.focusNode); if (!a) return [];
+  const filhos = [...veEd.children]; let i = filhos.indexOf(a), j = filhos.indexOf(b || a); if (i > j) [i,j] = [j,i];
+  return filhos.slice(i, j+1);
+}
+function blocoDe(linha){
+  const filhos = [...veEd.children]; let i = filhos.indexOf(linha), j = i;
+  const vazia = d=>!(d.textContent||"").trim();
+  while (i > 0 && !vazia(filhos[i-1])) i--; while (j < filhos.length-1 && !vazia(filhos[j+1])) j++;
+  return filhos.slice(i, j+1).filter(d=>!vazia(d));
+}
+const caixa = (t, modo) => modo==="maiusc" ? t.toLocaleUpperCase("pt-BR") : t.toLocaleLowerCase("pt-BR").replace(/^(\P{L}*)(\p{L})/u, (m,a,b)=>a + b.toLocaleUpperCase("pt-BR"));
+function veAcao(acao){
+  if (!S.editor && acao !== "tela") return;
+  if (acao === "desfazer" || acao === "refazer"){
+    veLer(); const de = acao==="desfazer" ? VE.hist : VE.fut, para = acao==="desfazer" ? VE.fut : VE.hist;
+    if (!de.length) return; para.push(JSON.stringify({s:VE.slides, c:VE.cur})); const o = JSON.parse(de.pop()); VE.slides = o.s; VE.cur = Math.min(o.c, VE.slides.length-1); veMostrar(); return;
+  }
+  if (acao === "tela"){ veLer(); return veTela(); }
+  veLer(); veGuardar();
+  if (["br","am","normal"].includes(acao)){
+    const ls = linhasSelecionadas(); if (!ls.length){ VE.hist.pop(); return; }
+    ls.forEach(d=>{ if ((d.textContent||"").trim()){ if (acao==="normal") delete d.dataset.cor; else d.dataset.cor = acao; } });
+    veLer(); veMudou(); return;
+  }
+  if (acao === "refrao"){
+    const l = linhasSelecionadas()[0]; if (!l || !(l.textContent||"").trim()){ VE.hist.pop(); setSt("ed-fmt-st","Coloque o cursor numa linha da estrofe do refrão.",""); return; }
+    const bloco = blocoDe(l), liga = bloco.some(d=>d.dataset.ref!=="1");
+    bloco.forEach(d=>{ if (liga) d.dataset.ref = "1"; else delete d.dataset.ref; });
+    veLer(); veMudou(); return;
+  }
+  if (acao === "dividir"){
+    const l = linhasSelecionadas()[0], filhos = [...veEd.children], i = filhos.indexOf(l);
+    if (i <= 0){ VE.hist.pop(); setSt("ed-fmt-st","Coloque o cursor na linha que deve abrir o slide novo.",""); return; }
+    const a = veLerDe(filhos.slice(0, i)), b = veLerDe(filhos.slice(i));
+    VE.slides.splice(VE.cur, 1, a, b); VE.cur++; veMostrar(); return;
+  }
+  if (acao === "juntar"){
+    if (VE.cur >= VE.slides.length-1){ VE.hist.pop(); return; }
+    const a = VE.slides[VE.cur], b = VE.slides[VE.cur+1];
+    VE.slides.splice(VE.cur, 2, {blocos:[...a.blocos, ...b.blocos].filter(x=>x.linhas.some(l=>l.t.trim()))});
+    veMostrar(); return;
+  }
+  if (acao === "maiusc" || acao === "frase"){ VE.slides.forEach(s=>s.blocos.forEach(b=>b.linhas.forEach(l=>l.t = caixa(l.t, acao)))); veMostrar(); return; }
+  if (acao === "limpar"){
+    VE.slides = VE.slides.map(s=>({blocos: s.blocos.map(b=>({...b, linhas: b.linhas
+      .map(l=>({...l, t:l.t.replace(/\(\s*\d+\s*\/\s*\d+\s*\)/g,"").replace(/^\s*\d+\s*\/\s*\d+\s*$/,"").replace(/[ \t]+/g," ").trim()}))
+      .filter(l=>l.t && !linhaDeCifra(l.t) && !SEP_SLIDE.test(l.t))})).filter(b=>b.linhas.length)})).filter(s=>s.blocos.length);
+    if (!VE.slides.length) VE.slides = [slideVazio()];
+    VE.cur = Math.min(VE.cur, VE.slides.length-1); veMostrar(); setSt("ed-fmt-st","Limpo: cifras, numeração e espaços sobrando saíram.","ok"); return;
+  }
+  if (acao === "novo"){ VE.slides.splice(VE.cur+1, 0, slideVazio()); VE.cur++; veMostrar(); veEd.focus(); return; }
+  if (acao === "duplicar"){ VE.slides.splice(VE.cur+1, 0, JSON.parse(JSON.stringify(VE.slides[VE.cur]))); VE.cur++; veMostrar(); return; }
+  if (acao === "excluir"){ if (VE.slides.length <= 1){ VE.slides = [slideVazio()]; } else VE.slides.splice(VE.cur, 1); VE.cur = Math.min(VE.cur, VE.slides.length-1); veMostrar(); return; }
+  VE.hist.pop();
+}
+// botões não roubam o cursor do slide
+document.querySelectorAll("#ve [data-ve]").forEach(b=>{ b.addEventListener("mousedown", e=>e.preventDefault()); b.addEventListener("click", ()=>veAcao(b.dataset.ve)); });
+veEd.addEventListener("input", ()=>{ clearTimeout(VE.tInput); veNormalizar(); veMedir(); VE.tInput = setTimeout(()=>{ const antes = JSON.stringify(VE.slides); veLer(); if (JSON.stringify(VE.slides) !== antes){ VE.hist.push(JSON.stringify({s:JSON.parse(antes), c:VE.cur})); VE.fut = []; } veMiniaturas(); }, 500); });
+veEd.addEventListener("keydown", e=>{
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); veAcao(e.shiftKey ? "refazer" : "desfazer"); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="y"){ e.preventDefault(); veAcao("refazer"); }
+  else if (e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); veAcao("dividir"); }
+});
+veEd.addEventListener("paste", e=>{
+  if (!S.editor) return;
+  e.preventDefault();
+  const txt = (e.clipboardData?.getData("text") || "").replace(/\r/g,"");
+  if (!txt) return;
+  veLer();
+  const vazio = !veSerial().trim();
+  if (vazio && txt.trim().split("\n").length > 1){
+    veGuardar();
+    const f = formatarLetra(txt, $("ed-mai").checked);
+    if (!$("ed-tit").value.trim() && f.titulo) $("ed-tit").value = f.titulo;
+    if (!$("ed-aut").value.trim() && f.autor) $("ed-aut").value = f.autor;
+    VE.slides = veParse(f.partes.join("\n---\n")); VE.cur = 0; veMostrar();
+    setSt("ed-fmt-st", `Letra arrumada em ${VE.slides.length} slide${VE.slides.length>1?"s":""}. Confira e ajuste.`, "ok");
+  } else document.execCommand("insertText", false, txt);
+});
+// miniaturas: clicar abre, arrastar muda a ordem
+$("ve-lista").addEventListener("click", e=>{ const li = e.target.closest("li[data-i]"); if (li) veIr(+li.dataset.i); });
+let veArr = null;
+$("ve-lista").addEventListener("dragstart", e=>{ const li = e.target.closest("li[data-i]"); if (!li || !S.editor) return; veLer(); veArr = +li.dataset.i; li.classList.add("arrastando"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(veArr)); });
+$("ve-lista").addEventListener("dragover", e=>{ const li = e.target.closest("li[data-i]"); if (veArr==null || !li) return; e.preventDefault(); document.querySelectorAll("#ve-lista li.alvo").forEach(x=>x.classList.remove("alvo")); li.classList.add("alvo"); });
+$("ve-lista").addEventListener("dragend", ()=>{ veArr = null; document.querySelectorAll("#ve-lista li").forEach(x=>x.classList.remove("alvo","arrastando")); });
+$("ve-lista").addEventListener("drop", e=>{
+  const li = e.target.closest("li[data-i]"); if (veArr==null || !li) return; e.preventDefault();
+  const para = +li.dataset.i; if (para === veArr) return;
+  veGuardar(); const atual = VE.slides[VE.cur]; const [m] = VE.slides.splice(veArr, 1); VE.slides.splice(para, 0, m);
+  VE.cur = VE.slides.indexOf(atual); veArr = null; veMostrar();
+});
+function veTela(){
+  const s = VE.slides[VE.cur]; const tit = $("ed-tit").value.trim();
+  $("ve-tsbox").innerHTML = `${tit ? `<div class="s-head"><span class="s-title">${esc(tit)}</span></div>` : ""}${corpoLetra(veTextoSlide(s))}`;
+  $("ve-tela").showModal(); requestAnimationFrame(()=>ajustar($("ve-tsbox"), $("ve-tstage")));
+}
+$("ve-tela").addEventListener("click", ()=>$("ve-tela").close());
+new ResizeObserver(()=>{ if (VE.ativo) veMedir(); }).observe($("ve-stage"));
 function editar(song){
   editando = song; $("ed-h").textContent = !S.editor ? "Letra do canto" : song ? "Editar canto" : "Novo canto";
   ["ed-tit","ed-aut","ed-partes"].forEach(id=>$(id).readOnly=!S.editor); $("ed-save").hidden=!S.editor;
   setSt("ed-fmt-st","",""); $("ed-tit").value = song?.titulo||""; $("ed-aut").value=song?.autor||""; $("ed-partes").value = (song?.partes||[]).join("\n---\n"); $("ed-cifra").value = song?.cifra || ""; $("ed-revisado").checked = !!song?.revisado_em; $("ed-revisado-info").textContent = infoRevisado(song); $("ed-cifra-box").open = !!song?.cifra;
   $("ed-del").hidden = !song || !S.editor; $("ed-conf").hidden = true; $("ed-del").dataset.arm="";
   $("dlg").showModal();
+  veAbrir($("ed-partes").value);
 }
 $("ed-cancel").onclick = ()=>$("dlg").close();
+$("dlg").addEventListener("close", ()=>{ VE.ativo = false; $("dlg").classList.remove("ve-on"); if ($("ve-tela").open) $("ve-tela").close(); });
 $("ed-form").addEventListener("submit", async e=>{
   e.preventDefault();
   const titulo=$("ed-tit").value.trim(); if (!titulo) return;
+  if (VE.ativo){ veLer(); $("ed-partes").value = veSerial(); }
   const partes = dividirPartes($("ed-partes").value);
+  if (!partes.length && VE.ativo){ veEd.focus(); setSt("ed-fmt-st","Escreva ou cole a letra no slide.","err"); return; }
   if (!partes.length){ $("ed-partes").focus(); return; }
   const cifra = $("ed-cifra").value.replace(/\s+$/,"") || null;
   const rev = $("ed-revisado").checked ? {revisado_em:new Date().toISOString(), revisado_por:quemSou()} : {revisado_em:null, revisado_por:null};
