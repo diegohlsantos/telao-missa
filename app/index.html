@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-11-29-04">
+<meta name="versao" content="2026-12-06-01">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2742,9 +2742,17 @@ let editando=null;
 /* ---------- formatar letra colada ---------- */
 const ACORDE = /^[A-G](#|b)?(m|maj|min|dim|aug|sus|add)?\d*(\([^)]*\))?(\/[A-G](#|b)?)?$/;
 function linhaDeCifra(l){ const t = l.trim().split(/\s+/).filter(Boolean); return t.length>0 && t.every(x=>ACORDE.test(x.replace(/[|]/g,""))); }
+// quebra de slide: linha só com traços. Aceita "---", "—-", "––", "—" (o corretor do Word/celular troca -- por —)
+const SEP_SLIDE = /^\s*(?:(?:[-–—]\s*){2,}|[—–])\s*$/;
+function dividirPartes(txt){
+  const out = []; let cur = [];
+  for (const l of String(txt||"").replace(/\r/g,"").split("\n")){ if (SEP_SLIDE.test(l)){ out.push(cur.join("\n")); cur = []; } else cur.push(l); }
+  out.push(cur.join("\n"));
+  return out.map(s=>s.trim()).filter(Boolean);
+}
 function formatarLetra(texto, maiusc){
   let linhas = String(texto||"").replace(/\r/g,"").replace(/\u00a0/g," ").split("\n").map(l=>l.replace(/\s+$/,""));
-  linhas = linhas.filter(l=>!linhaDeCifra(l) && !/^\s*-{3,}\s*$/.test(l))
+  linhas = linhas.filter(l=>!linhaDeCifra(l) && !SEP_SLIDE.test(l))
     .map(l=>l.replace(/^\s*\[[^\]]*\]\s*$/,"").replace(/^\s*(refr[aã]o|coro|estrofe|ponte|intro|final)\s*\d*\s*:?\s*$/i,"").trim());
   // estrofes (blocos separados por linha em branco)
   const estrofes=[]; let cur=[];
@@ -2778,7 +2786,7 @@ $("ed-partes").addEventListener("paste", e=>{
   const txt = e.clipboardData?.getData("text") || "";
   if (vazio && txt.trim()){ e.preventDefault(); aplicarFormato(txt); }
 });
-$("ed-fmt").onclick = ()=>aplicarFormato($("ed-partes").value.replace(/\n\s*-{3,}\s*\n/g,"\n\n"));
+$("ed-fmt").onclick = ()=>aplicarFormato(dividirPartes($("ed-partes").value).join("\n\n"));
 $("ed-mai").addEventListener("change", ()=>{ if ($("ed-partes").value.trim()) $("ed-fmt").click(); });
 
 function editar(song){
@@ -2792,7 +2800,7 @@ $("ed-cancel").onclick = ()=>$("dlg").close();
 $("ed-form").addEventListener("submit", async e=>{
   e.preventDefault();
   const titulo=$("ed-tit").value.trim(); if (!titulo) return;
-  const partes = $("ed-partes").value.split(/\n\s*-{3,}\s*\n/).map(s=>s.trim()).filter(Boolean);
+  const partes = dividirPartes($("ed-partes").value);
   if (!partes.length){ $("ed-partes").focus(); return; }
   const cifra = $("ed-cifra").value.replace(/\s+$/,"") || null;
   const rev = $("ed-revisado").checked ? {revisado_em:new Date().toISOString(), revisado_por:quemSou()} : {revisado_em:null, revisado_por:null};
