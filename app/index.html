@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-06-02">
+<meta name="versao" content="2026-12-06-03">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -346,6 +346,7 @@ span.rev:not([data-rev]){cursor:default}
 .ve-ed[contenteditable="false"]{cursor:default}
 .ve-l{min-height:1.2em}
 .ve-l[data-ref="1"]{color:var(--s-rc,var(--s-hc));box-shadow:-.35em 0 0 -.25em var(--s-rc,var(--s-hc))}
+.ve-l.ve-auto:not([data-cor]){color:var(--s-rc,var(--s-hc))}
 .ve-l[data-cor="br"]{color:#fff}
 .ve-l[data-cor="am"]{color:var(--s-am,#FFD43B)}
 .ve-info{margin:0}
@@ -2913,7 +2914,7 @@ function veMostrar(){
   veEd.innerHTML = veHtmlSlide(s) || `<div class="ve-l"><br></div>`;
   veEd.contentEditable = S.editor ? "true" : "false";
   veEd.classList.toggle("vazio", !(veEd.textContent||"").trim());
-  veMiniaturas(); veMedir();
+  veMiniaturas(); veMedir(); veMarcarAuto();
 }
 function veMiniaturas(){
   $("ve-lista").innerHTML = VE.slides.map((s,i)=>{
@@ -2931,7 +2932,7 @@ function veMedir(){
   $("ve-info").className = "hint ve-info" + (grande ? " alerta" : "");
 }
 function veGuardar(){ VE.hist.push(JSON.stringify({s:VE.slides, c:VE.cur})); if (VE.hist.length > 60) VE.hist.shift(); VE.fut = []; }
-function veMudou(){ veMiniaturas(); veMedir(); }
+function veMudou(){ veMiniaturas(); veMedir(); veMarcarAuto(); }
 function veIr(i){ veLer(); VE.cur = Math.max(0, Math.min(VE.slides.length-1, i)); veMostrar(); }
 function veAbrir(texto){
   VE.ativo = true; VE.slides = veParse(texto); VE.cur = 0; VE.hist = []; VE.fut = [];
@@ -3000,7 +3001,7 @@ function veAcao(acao){
 }
 // botões não roubam o cursor do slide
 document.querySelectorAll("#ve [data-ve]").forEach(b=>{ b.addEventListener("mousedown", e=>e.preventDefault()); b.addEventListener("click", ()=>veAcao(b.dataset.ve)); });
-veEd.addEventListener("input", ()=>{ clearTimeout(VE.tInput); veNormalizar(); veMedir(); VE.tInput = setTimeout(()=>{ const antes = JSON.stringify(VE.slides); veLer(); if (JSON.stringify(VE.slides) !== antes){ VE.hist.push(JSON.stringify({s:JSON.parse(antes), c:VE.cur})); VE.fut = []; } veMiniaturas(); }, 500); });
+veEd.addEventListener("input", ()=>{ clearTimeout(VE.tInput); veNormalizar(); veMedir(); VE.tInput = setTimeout(()=>{ const antes = JSON.stringify(VE.slides); veLer(); if (JSON.stringify(VE.slides) !== antes){ VE.hist.push(JSON.stringify({s:JSON.parse(antes), c:VE.cur})); VE.fut = []; } veMiniaturas(); veMarcarAuto(); }, 500); });
 veEd.addEventListener("keydown", e=>{
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); veAcao(e.shiftKey ? "refazer" : "desfazer"); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="y"){ e.preventDefault(); veAcao("refazer"); }
@@ -3034,9 +3035,28 @@ $("ve-lista").addEventListener("drop", e=>{
   veGuardar(); const atual = VE.slides[VE.cur]; const [m] = VE.slides.splice(veArr, 1); VE.slides.splice(para, 0, m);
   VE.cur = VE.slides.indexOf(atual); veArr = null; veMostrar();
 });
+// mesmo caminho do telão: refrão marcado, colorido e repetido como na missa
+function vePartesTelao(){
+  const textos = VE.slides.map(veTextoSlide), idx = textos.slice(0, VE.cur+1).filter(Boolean).length - 1;
+  const partes = textos.filter(Boolean);
+  if (!partes.length) return {txt:"", idx:-1, song:null};
+  const song = {id:"ve-previa", partes};
+  return {txt: partesComRefrao(song)[Math.max(0, idx)] || "", idx, song};
+}
+function veMarcarAuto(){
+  // linhas que o sistema reconhece como refrão por se repetirem: aparecem coloridas também na edição
+  veEd.querySelectorAll(".ve-l.ve-auto").forEach(d=>d.classList.remove("ve-auto"));
+  const {idx, song} = vePartesTelao(); if (!song || idx < 0 || !veTextoSlide(VE.slides[VE.cur])) return;
+  const r = analisarRefrao(song); if (!r.tem || S.layout?.refraoDestacar === false) return;
+  let bi = 0, li = 0, dentro = false;
+  for (const d of veEd.children){
+    if (!(d.textContent||"").trim()){ if (dentro){ bi++; li = 0; dentro = false; } continue; }
+    dentro = true; if (r.marca.has(`${idx}.${bi}.${li}`)) d.classList.add("ve-auto"); li++;
+  }
+}
 function veTela(){
-  const s = VE.slides[VE.cur]; const tit = $("ed-tit").value.trim();
-  $("ve-tsbox").innerHTML = `${tit ? `<div class="s-head"><span class="s-title">${esc(tit)}</span></div>` : ""}${corpoLetra(veTextoSlide(s))}`;
+  const tit = $("ed-tit").value.trim();
+  $("ve-tsbox").innerHTML = `${tit ? `<div class="s-head"><span class="s-title">${esc(tit)}</span></div>` : ""}${corpoLetra(vePartesTelao().txt)}`;
   $("ve-tela").showModal(); requestAnimationFrame(()=>ajustar($("ve-tsbox"), $("ve-tstage")));
 }
 $("ve-tela").addEventListener("click", ()=>$("ve-tela").close());
