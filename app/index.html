@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-12-03">
+<meta name="versao" content="2026-12-12-04">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2496,22 +2496,32 @@ async function checarVersao(){
   try{
     const t = await fetch(location.pathname + "?versao=" + Date.now(), {cache:"no-store"}).then(r=>r.ok ? r.text() : "");
     const v = t.match(/<meta name="versao" content="([^"]+)"/)?.[1];
-    if (v && v !== VERSAO) $("nova-versao").hidden = false;
+    if (v && v !== VERSAO){
+      // ninguém projetando: atualiza sozinho, sem perguntar
+      const projetando = Date.now() - ultimoPos < 20000 || !$("proj").hidden;
+      if (!projetando) return atualizarTudo();
+      // projetando: atualiza sozinho na próxima pausa (papel de parede), que não atrapalha a missa
+      nvPendente = true; $("nova-versao").hidden = false;
+      $("nova-versao").querySelector("span").textContent = "Versão nova: o telão atualiza sozinho na próxima pausa entre momentos.";
+    }
   }catch{}
 }
-if (!MODO_TELAO){
-  setTimeout(checarVersao, 20000); setInterval(checarVersao, 3*60*1000);
-  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) checarVersao(); });
-}
-$("nv-atualizar").onclick = ()=>{
+let nvPendente = false;
+function atualizarTudo(){
   mandar("recarregar");
   setTimeout(()=>{ const u = new URL(location.href); u.searchParams.set("versao", Date.now()); location.replace(u.toString()); }, 400);
-};
+}
+if (!MODO_TELAO){
+  setTimeout(checarVersao, 20000); setInterval(checarVersao, 60*1000);
+  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) checarVersao(); });
+}
+$("nv-atualizar").onclick = atualizarTudo;
 $("nv-depois").onclick = ()=>{ $("nova-versao").hidden = true; nvAdiado = Date.now() + 30*60*1000; };
 
 let ultimoPos = 0;
 function atualizarControle(m){
   ultimoPos = Date.now();
+  if (nvPendente && !m.preta && !m.congelado && S.slides[m.idx]?.blank){ nvPendente = false; setTimeout(atualizarTudo, 1500); }
   $("controle").hidden = false; ajustarRodape();
   const b = $("ctl-badge");
   if (m.preta){ b.hidden=false; b.className="badge preta"; b.textContent="TELA PRETA"; }
