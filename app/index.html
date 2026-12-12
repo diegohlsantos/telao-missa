@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-06-03">
+<meta name="versao" content="2026-12-12-01">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -335,7 +335,8 @@ span.rev:not([data-rev]){cursor:default}
 .ve-lista li.arrastando{opacity:.4}
 .ve-lista li.alvo{box-shadow:0 -3px 0 var(--gold)}
 .ve-lista li .n{position:absolute;left:7px;top:6px;color:#9aa1ad;font-weight:700}
-.ve-lista li .grande{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#F2C14E}
+.ve-info .btn-auto{font:inherit;font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;margin-left:4px}
+.ve-lista li .vira{position:absolute;right:5px;top:5px;background:#F2C14E;color:#14161C;border-radius:999px;padding:1px 6px;font-size:.6rem;text-transform:none}
 .ve-lista li .am{color:#FFD43B}.ve-lista li .rf{color:var(--s-rc,#FFD43B)}
 .ve-acoes{display:flex;flex-wrap:wrap;gap:6px}
 .ve-centro{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -2226,7 +2227,8 @@ function montar(){
         const units = unidadesLetra(partesComRefrao(escolhido), headMed);
         // respeita as divisões originais quando cabem; senão quebra pela altura
         const grupos = []; let g = [];
-        if (S.layout?.juntarPartes !== false) grupos.push(units);
+        // canto salvo no editor de slides: o telão usa exatamente aqueles slides (só divide se não couber)
+        if (!escolhido.slides_fixos && S.layout?.juntarPartes !== false) grupos.push(units);
         else { units.forEach(u=>{ g.push(u); if (u.fimParte){ grupos.push(g); g=[]; } }); if (g.length) grupos.push(g); }
         const pags = grupos.flatMap(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:corpoLetra, headSempre:true}).map(h=>h.slice(headMed.length)));
         const n = pags.length;
@@ -2917,19 +2919,26 @@ function veMostrar(){
   veMiniaturas(); veMedir(); veMarcarAuto();
 }
 function veMiniaturas(){
+  const pg = vePaginas(); VE.pg = pg;
   $("ve-lista").innerHTML = VE.slides.map((s,i)=>{
     const txt = s.blocos.map(b=>b.linhas.map(l=>`<span class="${l.cor==="am"?"am":b.ref&&l.cor!=="br"?"rf":""}">${esc(l.t)}</span>`).join("\n")).join("\n\n");
-    const grande = !cabe(corpoLetra(veTextoSlide(s)));
-    return `<li draggable="${S.editor}" data-i="${i}" class="${i===VE.cur?"atual":""}" title="Slide ${i+1}${grande?" — texto grande, a letra vai diminuir":""}"><span class="n">${i+1}</span>${grande?'<span class="grande" aria-label="texto grande"></span>':""}${txt || '<span style="opacity:.5">vazio</span>'}</li>`;
+    const n = (pg.porSlide[i]||[]).length;
+    return `<li draggable="${S.editor}" data-i="${i}" class="${i===VE.cur?"atual":""}" title="Slide ${i+1}${n>1?` — no telão vira ${n} slides`:""}"><span class="n">${i+1}</span>${n>1?`<span class="vira">vira ${n}</span>`:""}${txt || '<span style="opacity:.5">vazio</span>'}</li>`;
   }).join("");
 }
 function veMedir(){
   const st = $("ve-stage"), box = $("ve-sbox"); if (!st.clientHeight) return;
   ajustar(box, st);
   const base = tamanhoBase(st.clientHeight), fs = parseFloat(box.style.fontSize)||base;
-  const grande = fs < base * 0.8;
-  $("ve-info").textContent = `Slide ${VE.cur+1} de ${VE.slides.length} · ` + (grande ? "texto grande: a letra vai diminuir no telão. Use “Dividir aqui”." : "cabe no telão.");
-  $("ve-info").className = "hint ve-info" + (grande ? " alerta" : "");
+  const pg = VE.pg || vePaginas(), n = (pg.porSlide[VE.cur]||[]).length;
+  const repete = S.layout?.refraoRepetir !== false && (vePartesTelao().txt || "").split("\n\n").length > (veTextoSlide(VE.slides[VE.cur])||"").split("\n\n").length;
+  let msg = `Slide ${VE.cur+1} de ${VE.slides.length} · no telão o canto terá ${pg.total} slide${pg.total===1?"":"s"}. `;
+  if (n > 1) msg += `Este slide não cabe inteiro${repete ? " com o refrão repetido no fim" : ""} e vira ${n} no telão. Use “Dividir aqui” onde preferir a quebra.`;
+  else if (n === 1) msg += repete ? "Cabe no telão, já com o refrão repetido no fim." : "Cabe no telão.";
+  if (VE.fixosAntes === false) msg += " Ao salvar, o telão passa a usar exatamente estes slides.";
+  $("ve-info").textContent = msg;
+  if (n > 1 && S.editor && VE.slides[VE.cur].blocos.length > 1){ const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn-auto"; bt.dataset.ve = "auto"; bt.textContent = "Dividir igual ao telão"; $("ve-info").append(" ", bt); }
+  $("ve-info").className = "hint ve-info" + (n > 1 ? " alerta" : "");
 }
 function veGuardar(){ VE.hist.push(JSON.stringify({s:VE.slides, c:VE.cur})); if (VE.hist.length > 60) VE.hist.shift(); VE.fut = []; }
 function veMudou(){ veMiniaturas(); veMedir(); veMarcarAuto(); }
@@ -2955,6 +2964,20 @@ function blocoDe(linha){
   return filhos.slice(i, j+1).filter(d=>!vazia(d));
 }
 const caixa = (t, modo) => modo==="maiusc" ? t.toLocaleUpperCase("pt-BR") : t.toLocaleLowerCase("pt-BR").replace(/^(\P{L}*)(\p{L})/u, (m,a,b)=>a + b.toLocaleUpperCase("pt-BR"));
+// quebra o slide atual pelas estrofes, do jeito que o telão vai mostrar (cada pedaço cabe em 1 slide)
+function veDividirComoTelao(){
+  const orig = VE.slides, i = VE.cur, blocos = orig[i].blocos, novos = [];
+  let resto = blocos;
+  while (resto.length){
+    let k = resto.length;
+    for (; k > 1; k--){
+      VE.slides = [...orig.slice(0,i), ...novos, {blocos:resto.slice(0,k)}, ...(k<resto.length?[{blocos:resto.slice(k)}]:[]), ...orig.slice(i+1)];
+      if ((vePaginas().porSlide[i+novos.length]||[]).length <= 1) break;
+    }
+    novos.push({blocos:resto.slice(0,k)}); resto = resto.slice(k);
+  }
+  VE.slides = [...orig.slice(0,i), ...novos, ...orig.slice(i+1)]; VE.pg = null;
+}
 function veAcao(acao){
   if (!S.editor && acao !== "tela") return;
   if (acao === "desfazer" || acao === "refazer"){
@@ -2963,6 +2986,7 @@ function veAcao(acao){
   }
   if (acao === "tela"){ veLer(); return veTela(); }
   veLer(); veGuardar();
+  if (acao === "auto"){ veDividirComoTelao(); return veMostrar(); }
   if (["br","am","normal"].includes(acao)){
     const ls = linhasSelecionadas(); if (!ls.length){ VE.hist.pop(); return; }
     ls.forEach(d=>{ if ((d.textContent||"").trim()){ if (acao==="normal") delete d.dataset.cor; else d.dataset.cor = acao; } });
@@ -3001,6 +3025,7 @@ function veAcao(acao){
 }
 // botões não roubam o cursor do slide
 document.querySelectorAll("#ve [data-ve]").forEach(b=>{ b.addEventListener("mousedown", e=>e.preventDefault()); b.addEventListener("click", ()=>veAcao(b.dataset.ve)); });
+$("ve-info").addEventListener("click", e=>{ const b = e.target.closest("[data-ve]"); if (b) veAcao(b.dataset.ve); });
 veEd.addEventListener("input", ()=>{ clearTimeout(VE.tInput); veNormalizar(); veMedir(); VE.tInput = setTimeout(()=>{ const antes = JSON.stringify(VE.slides); veLer(); if (JSON.stringify(VE.slides) !== antes){ VE.hist.push(JSON.stringify({s:JSON.parse(antes), c:VE.cur})); VE.fut = []; } veMiniaturas(); veMarcarAuto(); }, 500); });
 veEd.addEventListener("keydown", e=>{
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); veAcao(e.shiftKey ? "refazer" : "desfazer"); }
@@ -3036,6 +3061,21 @@ $("ve-lista").addEventListener("drop", e=>{
   VE.cur = VE.slides.indexOf(atual); veArr = null; veMostrar();
 });
 // mesmo caminho do telão: refrão marcado, colorido e repetido como na missa
+// como o telão vai mostrar cada slide do editor: mesmo título, refrão repetido e divisão por altura
+function vePaginas(){
+  const textos = VE.slides.map(veTextoSlide), partes = textos.filter(Boolean);
+  if (!partes.length) return {porSlide: textos.map(()=>[]), total:0};
+  const tit = $("ed-tit").value.trim() || "Canto", aut = $("ed-aut").value.trim();
+  const headMed = `<div class="s-head"><span class="s-title">${esc(tit)} (9/9)</span>${aut?`<span class="s-autor">${esc(aut)}</span>`:""}</div>`;
+  // exatamente o mesmo caminho do telão (montar) para canto salvo no editor
+  const units = unidadesLetra(partesComRefrao({id:"ve-previa", partes}), headMed);
+  const grupos = []; let g = [];
+  units.forEach(u=>{ g.push(u); if (u.fimParte){ grupos.push(g); g=[]; } }); if (g.length) grupos.push(g);
+  const pags = grupos.map(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:corpoLetra, headSempre:true}).map(h=>h.slice(headMed.length)));
+  let k = 0;
+  const porSlide = textos.map(tx=> tx ? (pags[k++] || []) : []);
+  return {porSlide, total: porSlide.reduce((s,a)=>s+a.length, 0)};
+}
 function vePartesTelao(){
   const textos = VE.slides.map(veTextoSlide), idx = textos.slice(0, VE.cur+1).filter(Boolean).length - 1;
   const partes = textos.filter(Boolean);
@@ -3054,12 +3094,20 @@ function veMarcarAuto(){
     dentro = true; if (r.marca.has(`${idx}.${bi}.${li}`)) d.classList.add("ve-auto"); li++;
   }
 }
-function veTela(){
-  const tit = $("ed-tit").value.trim();
-  $("ve-tsbox").innerHTML = `${tit ? `<div class="s-head"><span class="s-title">${esc(tit)}</span></div>` : ""}${corpoLetra(vePartesTelao().txt)}`;
-  $("ve-tela").showModal(); requestAnimationFrame(()=>ajustar($("ve-tsbox"), $("ve-tstage")));
+let veTelaPags = [], veTelaI = 0;
+function veTelaMostrar(){
+  const tit = $("ed-tit").value.trim(), aut = $("ed-aut").value.trim(), n = veTelaPags.length;
+  const todas = (VE.pg || vePaginas()).total, antes = (VE.pg || vePaginas()).porSlide.slice(0, VE.cur).reduce((s,a)=>s+a.length,0);
+  const num = todas > 1 ? ` (${antes+veTelaI+1}/${todas})` : "";
+  $("ve-tsbox").innerHTML = `<div class="s-head"><span class="s-title">${esc(tit||"Canto")}${num}</span>${aut?`<span class="s-autor">${esc(aut)}</span>`:""}</div>${veTelaPags[veTelaI] || ""}`;
+  $("ve-tela").querySelector("p").textContent = n > 1 ? `Este slide vira ${n} no telão (${veTelaI+1} de ${n}). Clique para ver o próximo, Esc para voltar.` : "Clique ou aperte Esc para voltar";
+  requestAnimationFrame(()=>ajustar($("ve-tsbox"), $("ve-tstage")));
 }
-$("ve-tela").addEventListener("click", ()=>$("ve-tela").close());
+function veTela(){
+  veTelaPags = (VE.pg = vePaginas()).porSlide[VE.cur] || []; veTelaI = 0;
+  $("ve-tela").showModal(); veTelaMostrar();
+}
+$("ve-tela").addEventListener("click", ()=>{ if (veTelaI < veTelaPags.length-1){ veTelaI++; veTelaMostrar(); } else $("ve-tela").close(); });
 new ResizeObserver(()=>{ if (VE.ativo) veMedir(); }).observe($("ve-stage"));
 function editar(song){
   editando = song; $("ed-h").textContent = !S.editor ? "Letra do canto" : song ? "Editar canto" : "Novo canto";
@@ -3067,6 +3115,7 @@ function editar(song){
   setSt("ed-fmt-st","",""); $("ed-tit").value = song?.titulo||""; $("ed-aut").value=song?.autor||""; $("ed-partes").value = (song?.partes||[]).join("\n---\n"); $("ed-cifra").value = song?.cifra || ""; $("ed-revisado").checked = !!song?.revisado_em; $("ed-revisado-info").textContent = infoRevisado(song); $("ed-cifra-box").open = !!song?.cifra;
   $("ed-del").hidden = !song || !S.editor; $("ed-conf").hidden = true; $("ed-del").dataset.arm="";
   $("dlg").showModal();
+  VE.fixosAntes = song ? !!song.slides_fixos || S.layout?.juntarPartes === false : true;
   veAbrir($("ed-partes").value);
 }
 $("ed-cancel").onclick = ()=>$("dlg").close();
@@ -3080,7 +3129,7 @@ $("ed-form").addEventListener("submit", async e=>{
   if (!partes.length){ $("ed-partes").focus(); return; }
   const cifra = $("ed-cifra").value.replace(/\s+$/,"") || null;
   const rev = $("ed-revisado").checked ? {revisado_em:new Date().toISOString(), revisado_por:quemSou()} : {revisado_em:null, revisado_por:null};
-  const song = editando ? {...editando, titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), titulo, autor:$("ed-aut").value.trim(), partes, origem:"manual", cifra, ...rev};
+  const song = editando ? {...editando, titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev, slides_fixos:true} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), titulo, autor:$("ed-aut").value.trim(), partes, origem:"manual", cifra, ...rev, slides_fixos:true};
   $("ed-save").disabled=true;
   try{ await gravarCanto(song); $("dlg").close(); }catch(err){ $("ed-conf").hidden=false; $("ed-conf").textContent = err?.code==="invalid_argument" ? "Sem permissão para editar o acervo." : "Não consegui salvar. Tente de novo."; }
   $("ed-save").disabled=false;
@@ -3108,7 +3157,7 @@ function erroAmigavel(e){
 
 /* ---------- acervo ---------- */
 function aplicarSongs(rows){
-  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null}; indexar(s); return s; });
+  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null, slides_fixos:!!r.slides_fixos}; indexar(s); return s; });
   all.sort((a,b)=>a.titulo.localeCompare(b.titulo,"pt-BR"));
   S.songs = all; S.songById = new Map(all.map(s=>[s.id,s]));
   const nomes = [...new Set(all.map(s=>s.titulo + (s.autor ? " — " + s.autor : "")))];
@@ -3119,7 +3168,7 @@ function aplicarSongs(rows){
 async function carregarAcervo(){
   const rows=[]; const passo=1000;
   for (let i=0;;i+=passo){
-    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
+    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por,slides_fixos").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
     if (error){ $("acervo-info").textContent="Não consegui abrir o acervo. Recarregue a página."; return; }
     rows.push(...data); if (data.length < passo) break;
   }
@@ -3130,7 +3179,7 @@ function recarregarAcervoEmBreve(){ clearTimeout(tAcervo); tAcervo=setTimeout(ca
 
 async function gravarCanto(song){
   const antes = S.songById.get(song.id);
-  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null,
+  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null, slides_fixos:!!song.slides_fixos,
     paroquia_id: antes ? (antes.paroquia_id ?? null) : (PAR.curadora ? null : PAR.id)};
   if (antes && antes.paroquia_id == null && !PAR.curadora){ body.id = song.id + "-" + PAR.slug; body.paroquia_id = PAR.id; } // versão local de um canto comum
   const {error} = await sb.from("musicas").upsert(body);
