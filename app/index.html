@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-12-02">
+<meta name="versao" content="2026-12-12-03">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2083,7 +2083,7 @@ function atualizarEtapas(){
   set(4, [c.capa_url ? "capa" : "", nAv ? `${nAv} aviso${nAv>1?"s":""}` : ""].filter(Boolean).join(" + ") || "opcional", c.capa_url || nAv ? "ok" : "");
 }
 // papel de parede (tela entre os momentos): imagem da capa + frase da capa
-function papelParedeHtml(cc){ return `<div class="capa-img ${cc.capa_cobrir?"cobrir":""}"><img class="fundo" src="${esc(cc.capa_url)}" alt=""><img class="frente" src="${esc(cc.capa_url)}" alt=""></div>${cc.capa_frase?`<div class="capa-frase">${esc(cc.capa_frase)}</div>`:""}`; }
+function papelParedeHtml(cc){ return `<div class="capa-img ${cc.capa_cobrir?"cobrir":""}"><img class="fundo" src="${esc(cc.capa_url)}" alt=""><img class="frente" src="${esc(cc.capa_url)}" alt=""></div>${S.capaBar?`<div class="capa-bar">${esc(S.capaBar)}</div>`:""}${cc.capa_frase?`<div class="capa-frase">${esc(cc.capa_frase)}</div>`:""}`; }
 let pmIdx = 0;
 function previaMontar(i){
   const box = $("pm-box"), st = $("pm-stage"), lista = S.slides || [];
@@ -2129,6 +2129,7 @@ function montar(){
   const dataTxt = S.date ? new Date(S.date+"T12:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}) : "";
   const cc = S.missa.campos || {};
   if (cc.capa_url){
+    S.capaBar = nomeCel || dataTxt;
     push("capa",[{html:`<div class="capa-img ${cc.capa_cobrir?"cobrir":""}"><img class="fundo" src="${esc(cc.capa_url)}" alt=""><img class="frente" src="${esc(cc.capa_url)}" alt=""></div><div class="capa-bar">${esc(nomeCel || dataTxt)}</div>${cc.capa_frase?`<div class="capa-frase">${esc(cc.capa_frase)}</div>`:""}`, full:true, rotulo:"Capa"}]);
     linhas.push({m:"capa", nome:"Capa", t:nomeCel || "Imagem de capa", s:cc.capa_frase || dataTxt, first:0});
   } else if (nomeCel){
