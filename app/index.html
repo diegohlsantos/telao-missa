@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-12-01">
+<meta name="versao" content="2026-12-12-02">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2082,6 +2082,8 @@ function atualizarEtapas(){
   const nAv = (c.avisos_lista||[]).length + String(c.avisos||"").split("\n").filter(x=>x.trim()).length;
   set(4, [c.capa_url ? "capa" : "", nAv ? `${nAv} aviso${nAv>1?"s":""}` : ""].filter(Boolean).join(" + ") || "opcional", c.capa_url || nAv ? "ok" : "");
 }
+// papel de parede (tela entre os momentos): imagem da capa + frase da capa
+function papelParedeHtml(cc){ return `<div class="capa-img ${cc.capa_cobrir?"cobrir":""}"><img class="fundo" src="${esc(cc.capa_url)}" alt=""><img class="frente" src="${esc(cc.capa_url)}" alt=""></div>${cc.capa_frase?`<div class="capa-frase">${esc(cc.capa_frase)}</div>`:""}`; }
 let pmIdx = 0;
 function previaMontar(i){
   const box = $("pm-box"), st = $("pm-stage"), lista = S.slides || [];
@@ -2091,7 +2093,7 @@ function previaMontar(i){
   const s = lista[pmIdx], cc = S.missa?.campos || {};
   if (s.blank){
     const papel = S.layout?.papelParede !== false && cc.capa_url;
-    box.className = papel ? "sbox full" : "sbox"; box.innerHTML = papel ? `<div class="capa-img ${cc.capa_cobrir?"cobrir":""}"><img class="fundo" src="${esc(cc.capa_url)}" alt=""><img class="frente" src="${esc(cc.capa_url)}" alt=""></div>` : "";
+    box.className = papel ? "sbox full" : "sbox"; box.innerHTML = papel ? papelParedeHtml(cc) : "";
   } else { box.className = "sbox" + (s.mid ? " mid" : "") + (s.full ? " full" : ""); box.innerHTML = s.html; }
   aplicarFundo(st, box, s.blank ? null : s);
   ajustar(box, st);
@@ -2331,7 +2333,7 @@ function renderSlide(s){
   const box = $("sbox"); const cc = S.missa?.campos || {};
   if (!s){ box.innerHTML=""; box.className="sbox"; }
   else if (s.blank){
-    if (S.layout?.papelParede !== false && cc.capa_url){ box.className = "sbox full"; box.innerHTML = `<div class="capa-img ${cc.capa_cobrir?"cobrir":""}"><img class="fundo" src="${esc(cc.capa_url)}" alt=""><img class="frente" src="${esc(cc.capa_url)}" alt=""></div>`; }
+    if (S.layout?.papelParede !== false && cc.capa_url){ box.className = "sbox full"; box.innerHTML = papelParedeHtml(cc); }
     else { box.innerHTML=""; box.className="sbox"; }
   }
   else { box.className = "sbox" + (s.mid ? " mid" : "") + (s.full ? " full" : ""); box.innerHTML = s.html; }
