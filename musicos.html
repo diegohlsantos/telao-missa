@@ -52,6 +52,14 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--ambar);o
 .sug small{display:block;color:var(--tinta-suave);font-size:13px}
 .est{font-size:14px;color:var(--tinta-suave);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .est.ok{color:var(--ok)} .est.novo{color:var(--atencao)}
+.sug .grp{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--sel);font-size:12px;font-weight:700;color:var(--tinta)}
+.sug li.enviar-letra{border-top:1px solid var(--linha);margin-top:4px;color:var(--tinta-suave);font-size:14px}
+.sug li.enviar-letra b{color:var(--ambar)}
+.prev{border:1px solid var(--linha-forte);border-left:4px solid var(--ok);border-radius:var(--raio-p);padding:10px 12px;display:grid;gap:8px;background:var(--fundo,transparent)}
+.prev-top{font-size:14px} .prev-top span{color:var(--tinta-suave)}
+.prev-letra{margin:0;white-space:pre-wrap;font:15px/1.5 var(--font-texto);max-height:300px;overflow:auto}
+.prev-acoes{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.ok-btn{font:700 15px var(--font-texto);padding:8px 16px;border-radius:var(--raio-p);border:1px solid var(--ok);background:var(--ok);color:#fff;cursor:pointer}
 .lnk{background:none;border:0;padding:0;font:700 14px var(--font-texto);color:var(--ambar);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .letra{display:grid;gap:6px}
 .letra p{margin:0;font-size:13px;color:var(--tinta-suave)}
@@ -114,7 +122,7 @@ button:disabled{opacity:.55;cursor:default}
         <input id="nome" autocomplete="name" placeholder="Ex.: Ministério de Música Shalom" maxlength="80">
       </label>
       <div>
-        <p style="margin:0 0 8px;color:var(--tinta-suave);font-size:14px">Digite o nome do canto, o autor ou um trecho da letra e escolha na lista. Deixe vazio o que não for cantado. Se o canto não estiver no acervo, cole a letra para ele aparecer no telão.</p>
+        <p style="margin:0 0 8px;color:var(--tinta-suave);font-size:14px">Digite o nome do canto, o grupo (ex.: <b>santo baladinha</b>) ou um trecho da letra e escolha na lista. Ao escolher, a letra aparece para você conferir se é a versão certa. Deixe vazio o que não for cantado. Se o canto não estiver no acervo, envie a letra para ele aparecer no telão.</p>
         <div class="lista" id="momentos"></div>
       </div>
       <label class="campo">Recado para a equipe (opcional)
@@ -193,73 +201,126 @@ async function carregarAcervo(){
     if (error){ st("Não consegui carregar o acervo. Você ainda pode digitar os nomes dos cantos.", "err"); break; }
     todos.push(...data); if (data.length < 1000) break;
   }
-  // versão local da paróquia substitui a comum de mesmo título
+  // versão local da paróquia substitui a comum de mesmo título e mesmo autor/grupo (mantém “baladinha”, “Shalom”… separados)
   const m = new Map();
-  for (const s of todos){ const k = norm(s.titulo); if (!m.has(k) || s.paroquia_id) m.set(k, s); }
+  for (const s of todos){ const k = norm(s.titulo) + "|" + norm(s.autor); if (!m.has(k) || s.paroquia_id) m.set(k, s); }
   BYID = new Map(todos.map(s => [s.id, s]));
-  SONGS = [...m.values()].map(s => ({id:s.id, titulo:s.titulo, autor:s.autor||"", n:norm(s.titulo), na:norm(s.autor), nl:norm((s.partes||[]).join(" ")).slice(0, 600), trecho:String((s.partes||[])[0]||"").split("\n").find(l=>l.trim())||""}));
-  porTitulo = new Map(SONGS.map(s => [s.n, s]));
+  SONGS = [...m.values()].map(s => {
+    const n = norm(s.titulo), na = norm(s.autor), nl = norm((s.partes||[]).join(" "));
+    return {id:s.id, titulo:s.titulo, autor:s.autor||"", n, na, nl, tt:new Set(n.split(" ")), at:new Set(na.split(" ").filter(Boolean)), lt:new Set(nl.slice(0,400).split(" ")),
+      trecho:limparLinha(String((s.partes||[])[0]||"").split("\n").find(l=>l.trim())||"")};
+  });
+  porTitulo = new Map(); for (const s of SONGS){ (porTitulo.get(s.n) || porTitulo.set(s.n, []).get(s.n)).push(s); }
+}
+const rotulo = s => s.titulo + (s.autor ? ` (${s.autor})` : "");
+const limparLinha = l => String(l).replace(/^\s*Refr[aã]o:\s*/i, "").replace(/^\s*\((br|am)\)\s*/i, "").replace(/\u2063/g, "");
+// acha a música exata de um texto já escrito (“SANTO (baladinha)” ou só o título, se só houver uma)
+function resolver(v){
+  const n = norm(v); if (!n) return null;
+  const exato = SONGS.find(s => norm(rotulo(s)) === n); if (exato) return exato;
+  const mesmos = porTitulo.get(n) || []; return mesmos.length === 1 ? mesmos[0] : null;
 }
 
+/* busca igual à do app: título, autor/grupo (ex.: baladinha, Shalom), erro de digitação e trecho da letra */
+const STOP = new Set(["de","do","da","dos","das","o","a","os","as","e","em","no","na","um","uma","que","com","por","pra","para","ao","musica","canto"]);
+function lev1(a,b){
+  if (Math.abs(a.length-b.length)>1) return false;
+  let i=0,j=0,d=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){i++;j++;continue} if(++d>1)return false; if(a.length>b.length)i++; else if(b.length>a.length)j++; else{i++;j++} }
+  return d + (a.length-i) + (b.length-j) <= 1;
+}
+function pontuar(s, nq){
+  const toks = nq.split(" ").filter(w => w && !STOP.has(w)); let p = 0;
+  for (const w of toks){
+    if (s.tt.has(w)) p += 3;
+    else if (s.at.has(w)) p += 2.5;
+    else if (w.length >= 5 && ([...s.tt].some(x=>lev1(x,w)) || [...s.at].some(x=>lev1(x,w)))) p += 2;
+    else if (w.length >= 3 && [...s.tt].some(x=>x.startsWith(w))) p += 1.5;
+    else if (s.lt.has(w)) p += 1;
+  }
+  if (nq && s.n === nq) p += 6; else if (nq.length > 3 && s.n.startsWith(nq)) p += 3; else if (nq.length > 5 && s.n.includes(nq)) p += 2;
+  if (nq.length > 12 && s.nl.includes(nq)) p += 4;
+  return p;
+}
 function buscar(q){
   const n = norm(q); if (n.length < 2) return [];
-  const pal = n.split(" ");
-  const out = [];
-  for (const s of SONGS){
-    let p = 0;
-    if (s.n === n) p = 100; else if (s.n.startsWith(n)) p = 80; else if (s.n.includes(n)) p = 60;
-    else if (pal.every(w => s.n.includes(w))) p = 50;
-    else if (s.na && pal.every(w => (s.n + " " + s.na).includes(w))) p = 40;
-    else if (n.length >= 6 && s.nl.includes(n)) p = 30;
-    if (p) out.push([p, s]);
-  }
-  return out.sort((a,b) => b[0]-a[0] || a[1].titulo.localeCompare(b[1].titulo, "pt-BR")).slice(0, 8).map(x => x[1]);
+  return SONGS.map(s => [pontuar(s, n), s]).filter(x => x[0] >= 2.5)
+    .sort((a,b) => b[0]-a[0] || a[1].titulo.localeCompare(b[1].titulo, "pt-BR")).slice(0, 8).map(x => x[1]);
 }
 
 function campoBusca(id, valor, ph){
   return `<div class="busca"><input id="${id}" value="${esc(valor)}" placeholder="${esc(ph)}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-sug"><ul class="sug" id="${id}-sug" role="listbox" hidden></ul></div>
   <div class="est" id="${id}-est"></div>
-  <div class="letra" id="${id}-letra" hidden><p>Cole a letra. Para separar em mais de uma tela, ponha uma linha só com <b>---</b> entre as partes.</p><textarea id="${id}-txt" maxlength="8000" placeholder="Letra do canto"></textarea></div>`;
+  <div class="prev" id="${id}-prev" hidden></div>
+  <div class="letra" id="${id}-letra" hidden><p>Envie a letra e ela entra no acervo da paróquia para aparecer no telão. Para separar em mais de uma tela, ponha uma linha só com <b>---</b> entre as partes.</p>
+    <input id="${id}-aut" maxlength="120" placeholder="Autor ou grupo (opcional)">
+    <textarea id="${id}-txt" maxlength="8000" placeholder="Cole aqui a letra do canto"></textarea></div>`;
 }
 function desenharMomentos(campos){
   $("momentos").innerHTML = MOMENTOS.map(([k, nome, multi]) => {
     const [a, ...r] = String(campos[k] || "").split("\n");
     const segundo = r.join("; ").trim();
-    return `<div class="mom"><h3>${esc(nome)}${multi ? "<span>até 2 cantos</span>" : ""}</h3>${campoBusca("c-"+k, a.trim(), "Nome do canto")}
+    return `<div class="mom"><h3>${esc(nome)}${multi ? "<span>até 2 cantos</span>" : ""}</h3>${campoBusca("c-"+k, a.trim(), "Nome do canto, grupo ou trecho")}
       ${multi ? `<div id="c-${k}-2box" ${segundo ? "" : "hidden"}>${campoBusca("c-"+k+"__2", segundo, "Segundo canto")}</div>${segundo ? "" : `<button type="button" class="lnk mais" data-mais="${k}">+ segundo canto</button>`}` : ""}</div>`;
   }).join("");
   document.querySelectorAll(".busca input").forEach(ligar);
   document.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => { $("c-"+b.dataset.mais+"-2box").hidden = false; b.remove(); $("c-"+b.dataset.mais+"__2").focus(); });
 }
 
-function avaliar(inp){
-  const v = inp.value.trim(), est = $(inp.id + "-est"), letra = $(inp.id + "-letra");
-  if (!v){ est.textContent = ""; est.className = "est"; letra.hidden = true; return; }
-  if (!SONGS.length){ est.textContent = ""; return; }
-  const s = porTitulo.get(norm(v));
-  if (s){ est.className = "est ok"; est.textContent = "✓ no acervo" + (s.autor ? " · " + s.autor : ""); letra.hidden = true; return; }
-  est.className = "est novo";
-  est.innerHTML = letra.hidden ? `Não está no acervo. <button type="button" class="lnk">Colar a letra</button>` : "Não está no acervo: a letra abaixo entra no acervo da paróquia.";
-  const b = est.querySelector("button"); if (b) b.onclick = () => { letra.hidden = false; avaliar(inp); $(inp.id + "-txt").focus(); };
+// letra da música escolhida, para o músico conferir se é a versão certa
+function mostrarLetra(inp, s, aberta){
+  const box = $(inp.id + "-prev"), song = BYID.get(s.id);
+  if (!song){ box.hidden = true; return; }
+  const letra = (song.partes || []).map(p => p.split("\n").map(l => (/^\s*Refr[aã]o:/i.test(l) ? "Refrão: " : "") + limparLinha(l)).join("\n")).join("\n\n");
+  box.innerHTML = `<div class="prev-top"><b>${esc(s.titulo)}</b>${s.autor ? ` <span>· ${esc(s.autor)}</span>` : ""}</div>
+    <pre class="prev-letra"${aberta ? "" : " hidden"}>${esc(letra)}</pre>
+    <div class="prev-acoes">${aberta ? `<button type="button" class="ok-btn" data-a="ok">É essa ✓</button><button type="button" class="lnk" data-a="nao">Não é essa, procurar outra</button>` : `<button type="button" class="lnk" data-a="ver">Ver a letra</button><button type="button" class="lnk" data-a="nao">Trocar</button>`}</div>`;
+  box.hidden = false;
+  box.querySelector('[data-a="ok"]')?.addEventListener("click", () => mostrarLetra(inp, s, false));
+  box.querySelector('[data-a="ver"]')?.addEventListener("click", () => mostrarLetra(inp, s, true));
+  box.querySelector('[data-a="nao"]').addEventListener("click", () => { inp.value = ""; delete inp.dataset.id; box.hidden = true; avaliar(inp); inp.focus(); });
 }
+
+function avaliar(inp){
+  const v = inp.value.trim(), est = $(inp.id + "-est"), letra = $(inp.id + "-letra"), prev = $(inp.id + "-prev");
+  if (!v){ est.textContent = ""; est.className = "est"; letra.hidden = true; prev.hidden = true; delete inp.dataset.id; return; }
+  if (!SONGS.length){ est.textContent = ""; return; }
+  let s = inp.dataset.id && SONGS.find(x => x.id === inp.dataset.id && norm(rotulo(x)) === norm(v));
+  if (!s){ s = resolver(v); if (s) inp.dataset.id = s.id; else delete inp.dataset.id; }
+  if (s){ est.className = "est ok"; est.textContent = "✓ no acervo"; letra.hidden = true; if (prev.hidden || prev.dataset.id !== s.id){ prev.dataset.id = s.id; mostrarLetra(inp, s, false); } return; }
+  prev.hidden = true; prev.dataset.id = "";
+  const varias = (porTitulo.get(norm(v)) || []).length > 1;
+  est.className = "est novo";
+  if (varias){ est.textContent = "Há mais de uma versão com esse nome: escolha na lista qual é."; letra.hidden = true; return; }
+  est.innerHTML = letra.hidden ? `Não achou na lista? <button type="button" class="lnk">Enviar a letra deste canto</button>` : "Este canto não está no acervo: a letra abaixo entra no acervo da paróquia.";
+  const b = est.querySelector("button"); if (b) b.onclick = () => abrirLetra(inp);
+}
+function abrirLetra(inp){ $(inp.id + "-letra").hidden = false; avaliar(inp); $(inp.id + "-txt").focus(); }
 
 function ligar(inp){
   const ul = $(inp.id + "-sug"); let itens = [], ativo = -1;
   const fechar = () => { ul.hidden = true; inp.setAttribute("aria-expanded","false"); ativo = -1; };
   const marcar = i => { ativo = i; [...ul.children].forEach((li, j) => li.setAttribute("aria-selected", j === i)); };
-  const escolher = s => { inp.value = s.titulo; fechar(); avaliar(inp); };
+  const escolher = i => {
+    if (i === itens.length){ fechar(); abrirLetra(inp); return; }   // “enviar a letra”
+    const s = itens[i]; inp.value = rotulo(s); inp.dataset.id = s.id; fechar();
+    $(inp.id + "-letra").hidden = true; const prev = $(inp.id + "-prev"); prev.dataset.id = s.id;
+    avaliar(inp); mostrarLetra(inp, s, true);
+  };
   inp.addEventListener("input", () => {
+    delete inp.dataset.id;
     itens = buscar(inp.value);
-    ul.innerHTML = itens.map((s, i) => `<li role="option" id="${inp.id}-o${i}"><b>${esc(s.titulo)}</b><small>${esc([s.autor, s.trecho].filter(Boolean).join(" · ").slice(0, 90))}</small></li>`).join("");
-    [...ul.children].forEach((li, i) => li.addEventListener("mousedown", e => { e.preventDefault(); escolher(itens[i]); }));
-    ul.hidden = !itens.length; inp.setAttribute("aria-expanded", String(!!itens.length)); ativo = -1;
+    const v = inp.value.trim();
+    ul.innerHTML = itens.map((s, i) => `<li role="option" id="${inp.id}-o${i}"><b>${esc(s.titulo)}</b>${s.autor ? ` <span class="grp">${esc(s.autor)}</span>` : ""}<small>${esc(s.trecho.slice(0, 90))}</small></li>`).join("")
+      + (v.length >= 3 && SONGS.length ? `<li role="option" class="enviar-letra" id="${inp.id}-o${itens.length}">Não está na lista? <b>Enviar a letra de “${esc(v)}”</b></li>` : "");
+    [...ul.children].forEach((li, i) => li.addEventListener("mousedown", e => { e.preventDefault(); escolher(i); }));
+    ul.hidden = !ul.children.length; inp.setAttribute("aria-expanded", String(!ul.hidden)); ativo = -1;
     avaliar(inp);
   });
   inp.addEventListener("keydown", e => {
     if (ul.hidden) return;
-    if (e.key === "ArrowDown"){ e.preventDefault(); marcar(Math.min(itens.length - 1, ativo + 1)); }
+    if (e.key === "ArrowDown"){ e.preventDefault(); marcar(Math.min(ul.children.length - 1, ativo + 1)); }
     else if (e.key === "ArrowUp"){ e.preventDefault(); marcar(Math.max(0, ativo - 1)); }
-    else if (e.key === "Enter" && ativo >= 0){ e.preventDefault(); escolher(itens[ativo]); }
+    else if (e.key === "Enter" && ativo >= 0){ e.preventDefault(); escolher(ativo); }
     else if (e.key === "Escape") fechar();
   });
   inp.addEventListener("blur", () => setTimeout(() => { fechar(); avaliar(inp); }, 120));
@@ -268,19 +329,22 @@ function ligar(inp){
 $("enviar").onclick = async () => {
   const nome = $("nome").value.trim();
   if (!nome){ st("Escreva seu nome ou o nome do ministério.", "err"); $("nome").focus(); return; }
-  const cantos = {}, novos = []; let qtd = 0;
+  const cantos = {}, novos = [], escolhas = {}; let qtd = 0;
   for (const [k, , multi] of MOMENTOS){
-    const vals = [$("c-"+k).value.trim()]; if (multi) vals.push($("c-"+k+"__2").value.trim());
-    cantos[k] = vals.filter(Boolean).join("\n"); qtd += vals.filter(Boolean).length;
-    for (const id of multi ? ["c-"+k, "c-"+k+"__2"] : ["c-"+k]){
-      const t = $(id).value.trim(), l = $(id + "-txt").value.trim();
-      if (t && l && !porTitulo.get(norm(t))) novos.push({titulo:t, letra:l});
-    }
+    const ids = multi ? ["c-"+k, "c-"+k+"__2"] : ["c-"+k];
+    const cheios = ids.filter(id => $(id).value.trim());
+    cantos[k] = cheios.map(id => $(id).value.trim()).join("\n"); qtd += cheios.length;
+    cheios.forEach((id, i) => {
+      const inp = $(id), t = inp.value.trim(), l = $(id + "-txt").value.trim();
+      if (!inp.dataset.id) avaliar(inp);
+      if (inp.dataset.id) escolhas[`${k}:${i}`] = {q: norm(t), id: inp.dataset.id};   // versão exata escolhida
+      else if (l) novos.push({titulo:t, letra:l, autor:$(id + "-aut").value.trim()});
+    });
   }
   if (!qtd){ st("Escolha pelo menos um canto.", "err"); return; }
   try{ localStorage.setItem("tm-musico-nome", nome); }catch{}
   $("enviar").disabled = true; st("Enviando…");
-  const {data, error} = await sb.rpc("pedido_cantos_enviar", {p_codigo: codigo, p_nome: nome, p_cantos: cantos, p_obs: $("obs").value.trim(), p_novos: novos});
+  const {data, error} = await sb.rpc("pedido_cantos_enviar", {p_codigo: codigo, p_nome: nome, p_cantos: cantos, p_obs: $("obs").value.trim(), p_novos: novos, p_escolhas: escolhas});
   $("enviar").disabled = false;
   if (error){ st(/encerrado/.test(error.message) ? "Este pedido encerrou no horário da missa." : "Não consegui enviar. Confira a internet e tente de novo.", "err"); return; }
   const n = data?.novos || 0;
