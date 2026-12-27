@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-27-02">
+<meta name="versao" content="2026-12-27-03">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3906,9 +3906,13 @@ function sugerirCantos(linhas){
     for (const r of mesmas) for (const c of cantosDaMissa(r)) if (c.m===k && !vistos.has(c.id)) vistos.set(c.id, {c, ano: r.data.slice(0,4)});
     const ops = [...vistos.values()].slice(0, 4);
     if (!ops.length){ el.hidden = true; el.innerHTML = ""; continue; }
-    el.innerHTML = `<span>Na mesma celebração já cantaram:</span>` + ops.map(o=>`<button type="button" data-sug="${esc(k)}" data-tit="${esc(o.c.titulo)}" title="Cantado em ${esc(o.ano)}">${esc(o.c.titulo)}</button>`).join("");
+    el.innerHTML = `<span>Na mesma celebração já cantaram:</span>` + ops.map(o=>`<button type="button" data-sug="${esc(k)}" data-tit="${esc(S.songById.get(o.c.id) ? rotuloCanto(S.songById.get(o.c.id)) : o.c.titulo)}" title="Cantado em ${esc(o.ano)}">${esc(o.c.titulo)}</button>`).join("");
     el.hidden = false;
   }
+}
+function rotuloCanto(s){
+  const outra = s.autor && S.songs.some(x=>x.id !== s.id && norm(x.titulo) === norm(s.titulo));
+  return outra ? `${s.titulo} (${s.autor})` : s.titulo;
 }
 /* Caixa de sugestões ao digitar o canto (substitui a lista do navegador) */
 (function(){
@@ -3916,7 +3920,13 @@ function sugerirCantos(linhas){
   const ulDe = inp => $(inp.id + "-sug");
   const fechar = inp => { if (!inp) return; const ul = ulDe(inp); if (ul){ ul.hidden = true; ul.innerHTML = ""; } inp.setAttribute("aria-expanded","false"); ativo = -1; itens = []; };
   const marcar = (inp, i) => { ativo = i; const ul = ulDe(inp); [...ul.querySelectorAll("li[role=option]")].forEach((li,j)=>{ li.setAttribute("aria-selected", j===i); if (j===i) li.scrollIntoView({block:"nearest"}); }); };
-  const escolher = (inp, s) => { inp.value = s.titulo; fechar(inp); inp.dataset.escolhido = "1"; inp.dispatchEvent(new Event("input", {bubbles:true})); };
+  // grava o nome com o grupo quando há outra versão de mesmo título (ex.: “SANTO (baladinha)”) e fixa a versão escolhida
+  const escolher = (inp, s) => {
+    const v = rotuloCanto(s); inp.value = v; fechar(inp);
+    const k = inp.id.replace(/^c-/, "").replace(/__2$/, ""), idx = inp.id.endsWith("__2") && $("c-"+k)?.value.trim() ? 1 : 0;
+    if (S.missa){ S.missa.escolhas ||= {}; S.missa.escolhas[`${k}:${idx}`] = {q:norm(v), id:s.id}; }
+    inp.dataset.escolhido = "1"; inp.dispatchEvent(new Event("input", {bubbles:true}));
+  };
   function abrir(inp){
     const q = inp.value.trim(), ul = ulDe(inp); if (!ul) return;
     if (q.length < 2 || !S.songs?.length){ fechar(inp); return; }
