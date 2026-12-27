@@ -213,7 +213,8 @@ async function carregarAcervo(){
   porTitulo = new Map(); for (const s of SONGS){ (porTitulo.get(s.n) || porTitulo.set(s.n, []).get(s.n)).push(s); }
 }
 const rotulo = s => s.titulo + (s.autor ? ` (${s.autor})` : "");
-const limparLinha = l => String(l).replace(/^\s*Refr[aã]o:\s*/i, "").replace(/^\s*\((br|am)\)\s*/i, "").replace(/\u2063/g, "");
+const RE_MARCA = /^\s*\((br|am|rf|nr)\)\s*/i;
+const limparLinha = l => String(l).replace(/\u2063/g, "").replace(RE_MARCA, "").replace(/^\s*Refr[aã]o:\s*/i, "").replace(RE_MARCA, "");
 // acha a música exata de um texto já escrito (“SANTO (baladinha)” ou só o título, se só houver uma)
 function resolver(v){
   const n = norm(v); if (!n) return null;
@@ -270,7 +271,7 @@ function desenharMomentos(campos){
 function mostrarLetra(inp, s, aberta){
   const box = $(inp.id + "-prev"), song = BYID.get(s.id);
   if (!song){ box.hidden = true; return; }
-  const letra = (song.partes || []).map(p => p.split("\n").map(l => (/^\s*Refr[aã]o:/i.test(l) ? "Refrão: " : "") + limparLinha(l)).join("\n")).join("\n\n");
+  const letra = (song.partes || []).map(p => p.split("\n").map(l => (/^\s*Refr[aã]o:/i.test(String(l).replace(RE_MARCA, "")) ? "Refrão: " : "") + limparLinha(l)).join("\n")).join("\n\n");
   box.innerHTML = `<div class="prev-top"><b>${esc(s.titulo)}</b>${s.autor ? ` <span>· ${esc(s.autor)}</span>` : ""}</div>
     <pre class="prev-letra"${aberta ? "" : " hidden"}>${esc(letra)}</pre>
     <div class="prev-acoes">${aberta ? `<button type="button" class="ok-btn" data-a="ok">É essa ✓</button><button type="button" class="lnk" data-a="nao">Não é essa, procurar outra</button>` : `<button type="button" class="lnk" data-a="ver">Ver a letra</button><button type="button" class="lnk" data-a="nao">Trocar</button>`}</div>`;
@@ -399,7 +400,7 @@ function desenharVivo(p){
     if (ultimoCanto !== s.id + "|" + usarCifra){
       ultimoCanto = s.id + "|" + usarCifra;
       $("v-musica").className = "v-musica" + (usarCifra ? " cifra" : "");
-      $("v-musica").textContent = usarCifra ? s.cifra : (s.partes || []).join("\n\n").replace(/\u2063/g, "").replace(/^refr[aã]o:\s*/gim, "").replace(/^\s*\((br|am)\)\s*/gim, "");
+      $("v-musica").textContent = usarCifra ? s.cifra : (s.partes || []).join("\n\n").split("\n").map(limparLinha).join("\n");
     }
     $("v-musica").hidden = false;
     destacarAtual(p.linhas || []);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-12-04">
+<meta name="versao" content="2026-12-27-01">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,41 +317,83 @@ select.mv-bt{appearance:none;text-align:center}
 .rev:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
 span.rev:not([data-rev]){cursor:default}
 .rev-mini{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--ok);vertical-align:-2px}
-#dlg.ve-on{width:min(1120px,calc(100vw - 32px))}
-.ve{display:flex;flex-direction:column;gap:8px}
-.ve-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.ve-bar button,.ve-acoes button{font:600 .85rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.ve-bar button:hover,.ve-acoes button:hover{border-color:var(--gold)}
-.ve-bar button:focus-visible,.ve-acoes button:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
-.ve-cor{width:12px;height:12px;border-radius:3px;border:1px solid rgb(0 0 0 / .35)}
-.ve-sep{width:1px;height:22px;background:var(--line);margin:0 2px}
-.ve-corpo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
-@media (max-width:760px){.ve-corpo{grid-template-columns:minmax(0,1fr)}.ve-lado{order:2}}
-.ve-lado{display:flex;flex-direction:column;gap:8px;min-width:0}
-.ve-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto}
-@media (max-width:760px){.ve-lista{flex-direction:row;overflow-x:auto;max-height:none}.ve-lista li{min-width:150px}}
-.ve-lista li{position:relative;background:#0c0d10;color:#fff;border:2px solid transparent;border-radius:8px;padding:6px 8px 6px 26px;font:600 .62rem/1.3 var(--body);text-transform:uppercase;cursor:pointer;min-height:54px;white-space:pre-line;overflow:hidden;max-height:92px}
-.ve-lista li.atual{border-color:var(--gold)}
-.ve-lista li.arrastando{opacity:.4}
-.ve-lista li.alvo{box-shadow:0 -3px 0 var(--gold)}
-.ve-lista li .n{position:absolute;left:7px;top:6px;color:#9aa1ad;font-weight:700}
-.ve-info .btn-auto{font:inherit;font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;margin-left:4px}
-.ve-lista li .vira{position:absolute;right:5px;top:5px;background:#F2C14E;color:#14161C;border-radius:999px;padding:1px 6px;font-size:.6rem;text-transform:none}
-.ve-lista li .am{color:#FFD43B}.ve-lista li .rf{color:var(--s-rc,#FFD43B)}
-.ve-acoes{display:flex;flex-wrap:wrap;gap:6px}
-.ve-centro{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ve-stage{width:min(100%, calc(44vh * var(--s-arn)));max-width:100%;margin:0 auto;border-radius:8px}
-.ve-sbox .s-lyr{width:100%}
-.ve-ed{position:relative;width:100%;outline:none;white-space:pre-wrap;min-height:1.3em;cursor:text;caret-color:var(--s-hc,#FFD43B)}
-.ve-ed.vazio::before{content:"Escreva ou cole a letra aqui";position:absolute;inset:0 0 auto;opacity:.38;pointer-events:none}
-.ve-ed[contenteditable="false"]{cursor:default}
-.ve-l{min-height:1.2em}
-.ve-l[data-ref="1"]{color:var(--s-rc,var(--s-hc));box-shadow:-.35em 0 0 -.25em var(--s-rc,var(--s-hc))}
-.ve-l.ve-auto:not([data-cor]){color:var(--s-rc,var(--s-hc))}
-.ve-l[data-cor="br"]{color:#fff}
-.ve-l[data-cor="am"]{color:var(--s-am,#FFD43B)}
-.ve-info{margin:0}
-.ve-info.alerta{color:var(--warn)}
+/* ===== editor de cantos ===== */
+#dlg.ed-dlg{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;inset:0;border:0;border-radius:0;background:var(--bg)}
+.ed{display:flex;flex-direction:column;height:100%;min-height:0}
+.ed-topo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ed-topo h2{margin:0;font-family:var(--display);font-weight:500;font-size:1.25rem;align-self:center;flex:none}
+.ed-campos{display:flex;gap:10px;flex:1 1 380px;min-width:0}
+.ed-campo{display:grid;gap:3px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);flex:1 1 0;min-width:0}
+.ed-campo:first-child{flex:2 1 0}
+.ed-campo input{font:inherit;font-size:1rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--ink)}
+.ed-botoes{display:flex;gap:6px;flex:none}
+.ed-aviso{margin:0;padding:9px 16px;background:color-mix(in srgb,var(--gold) 16%,var(--surface));border-bottom:1px solid var(--line);font-size:.9rem}
+.ed-corpo{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(300px,1fr) minmax(320px,1.15fr);gap:0}
+.ed-corpo>*{min-width:0;min-height:0;overflow:auto;padding:12px 14px}
+.ed-slides{border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ed-tela{border-left:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.ed-col-tit{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ed-col-tit .btn.link{text-transform:none;letter-spacing:0;font-size:.85rem}
+.ed-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ed-lista li{position:relative;cursor:pointer;border-radius:7px;outline:2px solid transparent;outline-offset:2px}
+.ed-lista li.atual{outline-color:var(--gold)}
+.ed-lista li .stage{width:100%;border-radius:6px;pointer-events:none}
+.ed-lista li .n{position:absolute;left:5px;top:4px;z-index:2;font:700 .68rem var(--body);color:#fff;background:rgb(0 0 0 / .6);border-radius:4px;padding:1px 5px}
+.ed-lista li .vira{position:absolute;right:5px;top:4px;z-index:2;font:700 .66rem var(--body);color:#14161C;background:#F2C14E;border-radius:999px;padding:1px 7px}
+.ed-lista-acoes{display:flex;flex-wrap:wrap;gap:6px}
+.ed-lista-acoes .btn,.ed-add .btn{padding:6px 10px;font-size:.85rem}
+.ed-texto{display:flex;flex-direction:column;gap:10px}
+.ed-estrofes{display:flex;flex-direction:column;gap:0}
+.ed-est{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:9px;background:var(--surface);padding:8px 10px 10px;display:grid;gap:6px}
+.ed-est.ref{border-left-color:var(--s-rc,var(--s-hc,#ffe500));background:color-mix(in srgb,var(--s-rc,#ffe500) 7%,var(--surface))}
+.ed-est-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ed-est-top .rot{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ed-est-top .sp{flex:1}
+.ed-est-top button{font:600 .8rem var(--body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.ed-est-top button.ic{border-radius:6px;padding:3px 8px}
+.ed-est-top button.ed-ref[aria-pressed="true"]{background:var(--s-rc,#ffe500);border-color:var(--s-rc,#ffe500);color:#14161C}
+.ed-est textarea{width:100%;min-height:2.4em;resize:none;overflow:hidden;font:500 .98rem/1.45 var(--body);text-transform:none;padding:6px 8px;border-radius:6px}
+.ed-entre{display:flex;justify-content:center;padding:3px 0}
+.ed-entre button{font:600 .78rem var(--body);color:var(--muted);background:none;border:1px dashed transparent;border-radius:999px;padding:3px 12px;cursor:pointer}
+.ed-entre button:hover,.ed-entre button:focus-visible{border-color:var(--line);color:var(--ink)}
+.ed-add{display:flex;flex-wrap:wrap;gap:6px}
+.ed-caixa{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.ed-rev{margin-top:4px}
+.ed-cifra summary{cursor:pointer;font-weight:700;font-size:.9rem}
+.ed-cifra textarea{font-family:ui-monospace,Menlo,Consolas,monospace;min-height:160px;width:100%}
+.ed-excluir{margin-top:auto;padding-top:12px}
+.ed-paginas{display:flex;flex-direction:column;gap:10px}
+.ed-pg{position:relative}
+.ed-pg .stage{width:100%;border-radius:8px}
+.ed-pg .tag{position:absolute;right:8px;bottom:7px;z-index:3;font:700 .7rem var(--body);background:rgb(0 0 0 / .6);color:#fff;border-radius:4px;padding:2px 7px}
+.ed-l{cursor:pointer;border-radius:.12em}
+.ed-l:hover{background:rgb(255 255 255 / .14)}
+.ed-l.sel{background:rgb(255 255 255 / .24);box-shadow:0 0 0 .08em rgb(255 255 255 / .5)}
+.so-leitura .ed-l{cursor:default}.so-leitura .ed-l:hover{background:none}
+.ed-info{margin:0;font-size:.9rem;color:var(--muted)}
+.ed-info.alerta{color:var(--warn)}
+.ed-info .btn{padding:3px 10px;font-size:.82rem;margin-left:6px}
+.ed-legenda{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.82rem;color:var(--muted)}
+.ed-legenda span{display:inline-flex;align-items:center;gap:5px}
+.ed-legenda i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.ed-menu{position:fixed;z-index:50;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px rgb(0 0 0 / .28);padding:4px;min-width:150px}
+.ed-menu button{font:600 .92rem var(--body);text-align:left;background:none;border:0;border-radius:6px;padding:8px 12px;color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center}
+.ed-menu button:hover,.ed-menu button:focus-visible{background:var(--bg)}
+.ed-menu button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--ok)}
+.ed-colar-dlg{width:min(680px,calc(100vw - 32px))}
+.ed-colar-dlg textarea{width:100%}
+@media (max-width:1000px){
+  .ed-corpo{display:flex;flex-direction:column;overflow:auto}
+  .ed-corpo>*{overflow:visible;border:0!important;flex:none}
+  .ed-campos{flex-direction:column;flex-basis:100%}
+  .ed-botoes{width:100%;justify-content:flex-end}
+  .ed-slides{order:1;border-bottom:1px solid var(--line)!important}
+  .ed-lista{flex-direction:row;overflow-x:auto;padding:3px}
+  .ed-lista li{flex:0 0 150px}
+  .ed-tela{order:2}
+  .ed-texto{order:3}
+  .ed-pg .stage{max-width:560px;margin:0 auto}
+}
 #ve-tela{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:var(--s-bg,#000);cursor:pointer}
 #ve-tela[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
 #ve-tela::backdrop{background:#000}
@@ -1090,72 +1132,82 @@ header.top .btn:hover{border-color:var(--luz)}
   </form>
 </dialog>
 
-<dialog id="dlg">
-  <form method="dialog" id="ed-form">
-    <h2 style="font-family:var(--display);font-weight:500;margin:0" id="ed-h">Canto</h2>
-    <div class="two">
-      <div class="field"><label class="label" for="ed-tit">Título</label><input type="text" id="ed-tit" required></div>
-      <div class="field"><label class="label" for="ed-aut">Grupo ou autor</label><input type="text" id="ed-aut"></div>
-    </div>
-    <div class="field">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <span class="label" style="margin:0">Slides do canto</span>
-        <button class="btn link" type="button" id="ve-modo">Editar como texto</button>
+<dialog id="dlg" class="ed-dlg" aria-labelledby="ed-h">
+  <form method="dialog" id="ed-form" class="ed">
+    <header class="ed-topo">
+      <h2 id="ed-h">Canto</h2>
+      <div class="ed-campos">
+        <label class="ed-campo">Título<input type="text" id="ed-tit" required autocomplete="off"></label>
+        <label class="ed-campo">Grupo ou autor<input type="text" id="ed-aut" autocomplete="off" placeholder="ex.: baladinha"></label>
       </div>
-      <div class="ve" id="ve">
-        <div class="ve-bar editar" role="toolbar" aria-label="Formatação do canto">
-          <button type="button" data-ve="br" title="Deixa as linhas selecionadas em branco"><i class="ve-cor" style="background:#fff"></i>Branco</button>
-          <button type="button" data-ve="am" title="Deixa as linhas selecionadas em amarelo"><i class="ve-cor" style="background:#FFD43B"></i>Amarelo</button>
-          <button type="button" data-ve="normal" title="Volta as linhas selecionadas para a cor normal">Cor normal</button>
-          <span class="ve-sep"></span>
-          <button type="button" data-ve="refrao" title="Marca a estrofe onde está o cursor como refrão: fica colorida e é repetida depois das outras estrofes">Refrão</button>
-          <span class="ve-sep"></span>
-          <button type="button" data-ve="dividir" title="O slide novo começa na linha onde está o cursor">Dividir aqui</button>
-          <button type="button" data-ve="juntar" title="Junta este slide com o próximo">Juntar com o próximo</button>
-          <span class="ve-sep"></span>
-          <button type="button" data-ve="maiusc" title="Tudo em maiúsculas">AA</button>
-          <button type="button" data-ve="frase" title="Só a primeira letra de cada linha em maiúscula">Aa</button>
-          <button type="button" data-ve="limpar" title="Tira cifras, numeração de slide e espaços sobrando">Limpar</button>
-          <span class="ve-sep"></span>
-          <button type="button" data-ve="desfazer" title="Desfazer" aria-label="Desfazer">↶</button>
-          <button type="button" data-ve="refazer" title="Refazer" aria-label="Refazer">↷</button>
-          <button type="button" data-ve="tela" title="Mostra o slide em tela cheia, como no telão">Ver no telão</button>
+      <div class="ed-botoes">
+        <button class="btn" type="button" id="ed-desfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
+        <button class="btn" type="button" id="ed-refazer" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>
+        <button class="btn" type="button" id="ed-cancel">Fechar</button>
+        <button class="btn primary" type="submit" id="ed-save">Salvar</button>
+      </div>
+    </header>
+    <p class="ed-aviso" id="ed-aviso" hidden></p>
+    <div class="ed-corpo">
+      <aside class="ed-slides" aria-label="Slides do canto">
+        <div class="ed-col-tit">Slides <span id="ed-total"></span></div>
+        <ol class="ed-lista" id="ed-lista"></ol>
+        <div class="ed-lista-acoes editar">
+          <button type="button" class="btn" data-a="slide-novo">+ Slide</button>
+          <button type="button" class="btn" data-a="slide-cima" title="Subir o slide" aria-label="Subir o slide">↑</button>
+          <button type="button" class="btn" data-a="slide-baixo" title="Descer o slide" aria-label="Descer o slide">↓</button>
+          <button type="button" class="btn" data-a="slide-dup" title="Duplicar o slide">Duplicar</button>
+          <button type="button" class="btn" data-a="slide-del" title="Apagar o slide">Apagar</button>
         </div>
-        <div class="ve-corpo">
-          <div class="ve-lado">
-            <ol class="ve-lista" id="ve-lista" aria-label="Slides"></ol>
-            <div class="ve-acoes editar"><button type="button" data-ve="novo">+ Novo slide</button><button type="button" data-ve="duplicar">Duplicar</button><button type="button" data-ve="excluir">Excluir</button></div>
-          </div>
-          <div class="ve-centro">
-            <div class="stage ve-stage" id="ve-stage"><div class="sbox ve-sbox" id="ve-sbox"><div class="s-lyr"><div class="ve-ed" id="ve-ed" contenteditable="true" spellcheck="true" aria-label="Texto do slide"></div></div></div></div>
-            <p class="hint ve-info" id="ve-info" aria-live="polite"></p>
-          </div>
+      </aside>
+      <section class="ed-texto" aria-label="Texto do slide">
+        <div class="ed-col-tit"><span id="ed-slide-tit">Slide 1</span>
+          <span class="ed-mini editar"><button type="button" class="btn link" data-a="colar">Colar a letra inteira</button></span></div>
+        <div id="ed-estrofes" class="ed-estrofes"></div>
+        <div class="ed-add editar">
+          <button type="button" class="btn" data-a="estrofe-nova">+ Estrofe</button>
+          <button type="button" class="btn" data-a="refrao-inserir" id="ed-ins-ref" title="Coloca uma cópia do refrão no fim deste slide">+ Repetir o refrão aqui</button>
+          <button type="button" class="btn" data-a="juntar" title="Traz as estrofes do próximo slide para este">Juntar com o próximo slide</button>
         </div>
-        <p class="hint" style="margin:6px 0 0">Cole a letra no slide vazio e ela já se divide em slides. Selecione linhas e use Branco, Amarelo ou Refrão. As linhas que se repetem em estrofes diferentes continuam virando refrão sozinhas.</p>
-      </div>
-      <div id="ve-texto" hidden>
-      <label class="label" for="ed-partes">Letra — cole a letra inteira; o sistema divide em slides (separados por ---)</label>
-      <p class="hint" style="margin:0 0 6px">Refrão: se ele aparece só uma vez na letra, comece a estrofe com “Refrão:” — no telão ele fica colorido e é repetido depois das outras estrofes.<br>Cor de uma linha: comece a linha com <b>(br)</b> para ela sair inteira em branco ou com <b>(am)</b> para sair inteira em amarelo. A marcação não aparece no telão.</p>
-      <textarea id="ed-partes" placeholder="Cole aqui a letra copiada do site ou do folheto. Ela é formatada sozinha: estrofes viram slides, linhas de cifra saem e o texto fica em maiúsculas."></textarea>
-      <div class="row editar" style="justify-content:space-between">
-        <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ed-mai" checked> tudo em maiúsculas</label>
-        <span class="row"><span class="status" id="ed-fmt-st"></span><button class="btn" type="button" id="ed-fmt">Formatar de novo</button></span>
-      </div>
-      </div>
+        <div class="ed-caixa editar">
+          <span>Letra do canto inteiro:</span>
+          <button type="button" class="btn link" data-a="maiusc">TUDO MAIÚSCULO</button>
+          <button type="button" class="btn link" data-a="frase">Primeira letra maiúscula</button>
+          <button type="button" class="btn link" data-a="cifras">Tirar cifras e numeração</button>
+        </div>
+        <label class="chk editar ed-rev"><input type="checkbox" id="ed-revisado"> <span class="rev-mini" aria-hidden="true"></span> Revisado: letra e formatação conferidas para o telão</label>
+        <span class="hint" id="ed-revisado-info"></span>
+        <details id="ed-cifra-box" class="ed-cifra">
+          <summary>Cifra para os músicos (opcional)</summary>
+          <p class="hint">Não vai para o telão. Aparece no celular dos músicos que acompanham a missa ao vivo.</p>
+          <textarea id="ed-cifra" placeholder="C          G&#10;Eis-me aqui, Senhor…"></textarea>
+        </details>
+        <div class="row editar ed-excluir"><button class="btn" type="button" id="ed-del">Excluir este canto</button><span class="status err" id="ed-conf" hidden></span></div>
+      </section>
+      <section class="ed-tela" aria-label="Como fica no telão">
+        <div class="ed-col-tit">No telão <button type="button" class="btn link" data-a="tela-cheia">Ver em tela cheia</button></div>
+        <div id="ed-paginas" class="ed-paginas"></div>
+        <p class="ed-info" id="ed-info" aria-live="polite"></p>
+        <div class="ed-legenda editar">Toque numa linha do telão para mudar a cor dela:
+          <span><i style="background:var(--s-fg,#fff)"></i>Normal</span><span><i style="background:var(--s-rc,var(--s-hc,#ffe500))"></i>Refrão</span><span><i style="background:#fff;outline:1px solid #888"></i>Branco</span><span><i style="background:var(--s-am,#FFD43B)"></i>Amarelo</span></div>
+      </section>
     </div>
-    <div class="field editar" style="margin:0">
-      <label class="chk"><input type="checkbox" id="ed-revisado"> <span class="rev-mini" aria-hidden="true"></span> Revisado: letra e formatação conferidas para o telão</label>
-      <span class="hint" id="ed-revisado-info" style="margin-left:26px"></span>
-    </div>
-    <details class="field" id="ed-cifra-box">
-      <summary class="label" style="cursor:pointer">Cifra para os músicos (opcional)</summary>
-      <p class="hint" style="margin:6px 0">Não vai para o telão. Aparece no celular dos músicos que acompanham a missa ao vivo. Cole como está no site de cifras, com os acordes em cima da letra.</p>
-      <textarea id="ed-cifra" style="font-family:ui-monospace,Menlo,Consolas,monospace;min-height:160px" placeholder="C          G&#10;Eis-me aqui, Senhor…"></textarea>
-    </details>
-    <div class="row" style="justify-content:space-between">
-      <div class="row"><button class="btn" type="button" id="ed-del">Excluir</button><span class="status err" id="ed-conf" hidden>Clique de novo para confirmar</span></div>
-      <div class="row"><button class="btn" type="button" id="ed-cancel">Cancelar</button><button class="btn primary" type="submit" id="ed-save">Salvar</button></div>
-    </div>
+  </form>
+  <div class="ed-menu" id="ed-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-cor="">Normal</button>
+    <button type="button" role="menuitem" data-cor="rf">Refrão</button>
+    <button type="button" role="menuitem" data-cor="br">Branco</button>
+    <button type="button" role="menuitem" data-cor="am">Amarelo</button>
+  </div>
+</dialog>
+
+<dialog id="ed-colar" class="ed-colar-dlg" aria-labelledby="ed-colar-h">
+  <form method="dialog" style="padding:20px;display:grid;gap:12px">
+    <h2 id="ed-colar-h" style="margin:0;font-family:var(--display);font-weight:500">Colar a letra inteira</h2>
+    <p class="hint" style="margin:0">Cole a letra copiada do site ou do folheto. As estrofes viram slides, as cifras saem e estrofes com “Refrão” no começo já vêm marcadas. <b>Isso troca a letra que está no editor.</b></p>
+    <textarea id="ed-colar-txt" style="min-height:260px" placeholder="Cole aqui"></textarea>
+    <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ed-mai" checked> tudo em maiúsculas</label>
+    <div class="row" style="justify-content:flex-end"><button class="btn" value="cancelar">Cancelar</button><button class="btn primary" value="ok" id="ed-colar-ok">Usar esta letra</button></div>
   </form>
 </dialog>
 
@@ -1330,13 +1382,41 @@ function paginar({head="", tail="", units, corpo, headSempre=false, mid=false}){
 function unidadesTexto(texto){ return texto.replace(/\n+/g," ").split(/(?<=[.!?;:”"’])\s+/).filter(Boolean).map(t=>({t, sep:" "})); }
 const MR = "\u2063"; // marca invisível: linha de refrão
 // marcações de cor no começo da linha: (br) linha inteira em branco, (am) linha inteira em amarelo — ganham do refrão
-const RE_COR = /^\s*\((br|am)\)\s*/i;
+// (rf) linha na cor do refrão, (nr) linha normal dentro de uma estrofe de refrão
+const RE_COR = /^\s*\((br|am|rf|nr)\)\s*/i;
 function linhaLetra(l){
-  const refrao = l.startsWith(MR); if (refrao) l = l.slice(1);
+  let refrao = l.startsWith(MR); if (refrao) l = l.slice(1);
   const m = l.match(RE_COR);
-  if (m) return `<span class="${m[1].toLowerCase()==="am" ? "s-am" : "s-br"}">${esc(l.slice(m[0].length))}</span>`;
+  if (m){ const c = m[1].toLowerCase(); l = l.slice(m[0].length);
+    if (c === "am" || c === "br") return `<span class="${c==="am" ? "s-am" : "s-br"}">${esc(l)}</span>`;
+    refrao = c === "rf"; }
   return refrao ? `<span class="s-refrao">${esc(l)}</span>` : esc(l);
 }
+/* canto salvo no editor novo (refrao_manual): só vale o que a equipe marcou */
+function lerEstrofe(txt){
+  const e = {ref:false, linhas:[]};
+  String(txt).split("\n").forEach((l, i)=>{
+    let cor = "", m = l.match(RE_COR); if (m){ cor = m[1].toLowerCase(); l = l.slice(m[0].length); }
+    if (i === 0 && RE_ROT_REFRAO.test(l) && /^\s*(refr|ref|r\b)/i.test(l)){ e.ref = true; l = l.replace(RE_ROT_REFRAO, "");
+      const m2 = l.match(RE_COR); if (m2 && !cor){ cor = m2[1].toLowerCase(); l = l.slice(m2[0].length); } }
+    if (!l.trim()) return;
+    e.linhas.push({t:l.trim(), cor});
+  });
+  e.linhas.forEach(x=>{ if (e.ref ? x.cor==="rf" : x.cor==="nr") x.cor = ""; });
+  return e;
+}
+function escreverEstrofe(e){
+  return e.linhas.map((l, i)=>(l.cor ? `(${l.cor}) ` : "") + (i === 0 && e.ref ? "Refrão: " : "") + l.t).join("\n");
+}
+function partesManual(song, destacar){
+  return song.partes.map(p=>String(p).split(/\n\s*\n/).map(b=>{ const e = lerEstrofe(b);
+    return e.linhas.map(l=>{
+      const rf = l.cor === "rf" || (e.ref && l.cor !== "nr" && l.cor !== "br" && l.cor !== "am");
+      return (rf && destacar ? MR : "") + (l.cor === "br" || l.cor === "am" ? `(${l.cor}) ` : "") + l.t;
+    }).join("\n"); }).filter(Boolean).join("\n\n"));
+}
+// texto do canto sem as marcações internas (para listas e resumos)
+function letraLimpa(t){ return String(t||"").split("\n").map(l=>l.replace(/\u2063/g,"").replace(RE_COR,"").replace(RE_ROT_REFRAO,"").replace(RE_COR,"")).join("\n"); }
 function corpoLetra(t){ return `<div class="s-lyr">${String(t).split(/\n\s*\n/).map(e=>`<div class="est">${e.split("\n").map(linhaLetra).join("\n")}</div>`).join("")}</div>`; }
 
 /* refrão: linhas que se repetem em estrofes diferentes, ou estrofe marcada com "Refrão:" */
@@ -1383,9 +1463,10 @@ function analisarRefrao(song){
   cacheRefrao.set(chave, r); if (cacheRefrao.size > 500) cacheRefrao.clear();
   return r;
 }
-function partesComRefrao(song){
+function partesComRefrao(song, opc){
   const L = S.layout || {};
-  const destacar = L.refraoDestacar !== false, repetir = L.refraoRepetir !== false;
+  const destacar = opc?.destacar ?? (L.refraoDestacar !== false), repetir = L.refraoRepetir !== false;
+  if (song.refrao_manual) return partesManual(song, destacar);   // sem detectar nem repetir sozinho
   if (!destacar && !repetir) return song.partes;
   const r = analisarRefrao(song);
   if (!r.tem) return song.partes;
@@ -2279,7 +2360,7 @@ function desenharRoteiro(){
     } else if (it.leit || ["capa","avisos","preces","oracao","prefacio","oe","intencoes"].includes(it.m)){
       what = `<div class="t">${esc(it.t||"")}</div>${it.s?`<div class="s">${esc(it.s)}</div>`:""}`;
     } else if (it.song){
-      const rot = s => `${s.titulo}${s.autor?" — "+s.autor:""} · “${s.partes[0].replace(/\s+/g," ").slice(0,38)}…”`;
+      const rot = s => `${s.titulo}${s.autor?" — "+s.autor:""} · “${letraLimpa(s.partes[0]).replace(/\s+/g," ").trim().slice(0,38)}…”`;
       const opts = it.cands.map(c=>`<option value="${esc(c.song.id)}" ${c.song.id===it.song.id?"selected":""}>${esc(rot(c.song))}</option>`).join("");
       const has = it.cands.some(c=>c.song.id===it.song.id);
       what = `<div class="t">${marcaRevisado(it.song)}${esc(it.song.titulo)} ${it.song.partes.length>1?`<span class="chip">${it.song.partes.length} slides</span>`:""}</div>
@@ -2802,7 +2883,7 @@ function desenharAcervo(){
   const frag = document.createDocumentFragment();
   lista.slice(0,300).forEach(s=>{
     const b=document.createElement("button"); b.type="button"; b.className="song"; b.dataset.id=s.id;
-    b.innerHTML = `<span class="t">${marcaRevisado(s)}${esc(s.titulo)}</span><span class="s">${s.autor?esc(s.autor)+" · ":""}${s.partes.length>1?s.partes.length+" slides · ":""}${esc(s.partes[0].slice(0,110))}</span>`;
+    b.innerHTML = `<span class="t">${marcaRevisado(s)}${esc(s.titulo)}</span><span class="s">${s.autor?esc(s.autor)+" · ":""}${s.partes.length>1?s.partes.length+" slides · ":""}${esc(letraLimpa(s.partes[0]).replace(/\s+/g," ").slice(0,110))}</span>`;
     frag.appendChild(b);
   });
   box.appendChild(frag);
@@ -2841,8 +2922,9 @@ function dividirPartes(txt){
   out.push(cur.join("\n"));
   return out.map(s=>s.trim()).filter(Boolean);
 }
-function formatarLetra(texto, maiusc){
-  let linhas = String(texto||"").replace(/\r/g,"").replace(/\u00a0/g," ").split("\n").map(l=>l.replace(/\s+$/,""));
+function formatarLetra(texto, maiusc, semTitulo){
+  // “Refrão:” sozinho numa linha marca a estrofe de baixo
+  let linhas = String(texto||"").replace(/\r/g,"").replace(/\u00a0/g," ").replace(/^[ \t]*(refr[aã]o|coro)[ \t]*\d*[ \t]*:?[ \t]*\n(?=[ \t]*\S)/gim, "Refrão: ").split("\n").map(l=>l.replace(/\s+$/,""));
   linhas = linhas.filter(l=>!linhaDeCifra(l) && !SEP_SLIDE.test(l))
     .map(l=>l.replace(/^\s*\[[^\]]*\]\s*$/,"").replace(/^\s*(refr[aã]o|coro|estrofe|ponte|intro|final)\s*\d*\s*:?\s*$/i,"").trim());
   // estrofes (blocos separados por linha em branco)
@@ -2851,7 +2933,7 @@ function formatarLetra(texto, maiusc){
   if (cur.length) estrofes.push(cur);
   // título/autor: primeiro bloco com 1-2 linhas curtas, seguido de mais texto
   let titulo="", autor="";
-  if (estrofes.length>1 && estrofes[0].length<=2 && estrofes[0].every(l=>l.length<=60)){ [titulo, autor=""] = estrofes.shift(); }
+  if (!semTitulo && estrofes.length>1 && estrofes[0].length<=2 && estrofes[0].every(l=>l.length<=60) && !RE_ROT_REFRAO.test(estrofes[0][0])){ [titulo, autor=""] = estrofes.shift(); }
   // junta estrofes em slides de até ~9 linhas / 430 caracteres
   const partes=[]; let atual=[];
   const tam = b => b.reduce((n,l)=>n+l.length,0);
@@ -2863,294 +2945,318 @@ function formatarLetra(texto, maiusc){
   const up = t => maiusc ? t.toLocaleUpperCase("pt-BR") : t;
   return {titulo: up(titulo), autor, partes: partes.map(p=>up(p.map(e=>e.join("\n")).join("\n\n")))};
 }
-function aplicarFormato(texto){
-  const f = formatarLetra(texto, $("ed-mai").checked);
-  if (!f.partes.length) return;
-  if (!$("ed-tit").value.trim() && f.titulo) $("ed-tit").value = f.titulo;
-  if (!$("ed-aut").value.trim() && f.autor) $("ed-aut").value = f.autor;
-  $("ed-partes").value = f.partes.join("\n---\n");
-  setSt("ed-fmt-st", `Formatado em ${f.partes.length} slide${f.partes.length>1?"s":""}.`, "ok");
-}
-$("ed-partes").addEventListener("paste", e=>{
-  if (!S.editor) return;
-  const vazio = !$("ed-partes").value.trim();
-  const txt = e.clipboardData?.getData("text") || "";
-  if (vazio && txt.trim()){ e.preventDefault(); aplicarFormato(txt); }
-});
-$("ed-fmt").onclick = ()=>aplicarFormato(dividirPartes($("ed-partes").value).join("\n\n"));
-$("ed-mai").addEventListener("change", ()=>{ if ($("ed-partes").value.trim()) $("ed-fmt").click(); });
+/* ================= EDITOR DE CANTOS =================
+   Regra: o que está no editor é exatamente o que vai para o telão.
+   - refrão só onde a equipe marcou (estrofe “Refrão” ou linha na cor do refrão)
+   - nada é repetido sozinho: para repetir o refrão, use “Repetir o refrão aqui”
+   - o telão só divide um slide se ele não couber, e o editor mostra isso antes */
+const ED = {slides:[], cur:0, hist:[], fut:[], song:null, menu:null, tRender:null, tHist:null};
+const estrofeVazia = () => ({ref:false, linhas:[{t:"", cor:""}]});
+const slideVazio = () => ({estrofes:[estrofeVazia()]});
+const clonar = x => JSON.parse(JSON.stringify(x));
 
-/* ---------------- Editor visual de slides (acervo) ----------------
-   Mostra o canto como no telão e grava no mesmo formato de sempre:
-   slides separados por ---, "Refrão:" no começo da estrofe, (br)/(am) no começo da linha. */
-const VE = {slides:[], cur:0, hist:[], fut:[], ativo:false, tInput:null};
-const veEd = $("ve-ed");
-const slideVazio = () => ({blocos:[{ref:false, linhas:[{t:"", cor:""}]}]});
-function veParse(texto){
-  const ps = dividirPartes(texto);
-  return (ps.length ? ps : [""]).map(p=>({blocos: String(p).split(/\n\s*\n/).map(b=>{
-    const ls = b.split("\n"); let ref = false;
-    if (RE_ROT_REFRAO.test(ls[0]||"") && /refr|ref/i.test((ls[0]||"").slice(0,8))){ ref = true; ls[0] = ls[0].replace(RE_ROT_REFRAO, ""); }
-    return {ref, linhas: ls.map(l=>{ const m = l.match(RE_COR); return {t: m ? l.slice(m[0].length) : l, cor: m ? m[1].toLowerCase() : ""}; })};
-  })}));
+// canto guardado (texto) -> modelo do editor
+function modeloDoCanto(song){
+  if (!song || !(song.partes||[]).some(p=>String(p).trim())) return [slideVazio()];
+  const manual = !!song.refrao_manual;
+  // canto antigo: abre exatamente como o telão mostrava (refrão achado sozinho e repetido), para a equipe conferir
+  const partes = manual ? song.partes : partesComRefrao(song, {destacar:true});
+  const slides = partes.map(p=>({estrofes: String(p).split(/\n\s*\n/).filter(b=>b.trim()).map(b=>{
+    if (manual) return lerEstrofe(b);
+    const linhas = b.split("\n").filter(l=>l.trim()).map(l=>{
+      const rf = l.startsWith(MR); if (rf) l = l.slice(1);
+      const m = l.match(RE_COR); let cor = m ? m[1].toLowerCase() : ""; if (m) l = l.slice(m[0].length);
+      if (!cor && rf) cor = "rf";
+      return {t:l.trim(), cor};
+    });
+    const ref = linhas.length > 0 && linhas.every(l=>l.cor==="rf");
+    if (ref) linhas.forEach(l=>l.cor="");
+    return {ref, linhas};
+  }).filter(e=>e.linhas.length)})).filter(s=>s.estrofes.length);
+  return slides.length ? slides : [slideVazio()];
 }
-function veTextoSlide(s){
-  return s.blocos.map(b=>({...b, linhas:b.linhas.filter(l=>l.t.trim())})).filter(b=>b.linhas.length)
-    .map(b=>b.linhas.map((l,i)=>(b.ref && i===0 ? "Refrão: " : "") + (l.cor ? `(${l.cor}) ` : "") + l.t.trim()).join("\n")).join("\n\n");
-}
-function veSerial(){ return VE.slides.map(veTextoSlide).filter(Boolean).join("\n---\n"); }
-function veHtmlSlide(s){
-  return s.blocos.map((b,bi)=>(bi ? `<div class="ve-l"><br></div>` : "") + b.linhas.map(l=>`<div class="ve-l"${l.cor?` data-cor="${l.cor}"`:""}${b.ref?' data-ref="1"':""}>${l.t ? esc(l.t) : "<br>"}</div>`).join("")).join("");
-}
-function veNormalizar(){
-  // o navegador às vezes deixa texto solto ou divs aninhadas: tudo vira uma linha por div
-  [...veEd.childNodes].forEach(n=>{
-    if (n.nodeType===3){ if (!n.textContent.length){ n.remove(); return; } const d=document.createElement("div"); d.className="ve-l"; n.replaceWith(d); d.appendChild(n); }
-    else if (n.nodeType===1 && n.tagName==="BR"){ const d=document.createElement("div"); d.className="ve-l"; d.innerHTML="<br>"; n.replaceWith(d); }
-    else if (n.nodeType===1){ n.classList.add("ve-l"); n.querySelectorAll("div,p").forEach(f=>{ n.after(f); f.classList.add("ve-l"); }); }
-  });
-  if (!veEd.children.length) veEd.innerHTML = `<div class="ve-l"><br></div>`;
-  veEd.classList.toggle("vazio", !(veEd.textContent||"").trim());
-}
-function veLerDe(divs){
-  const blocos = []; let cur = null;
-  for (const d of divs){
-    const tx = (d.textContent||"").replace(/ /g," ");
-    if (!tx.trim()){ cur = null; continue; }
-    if (!cur){ cur = {ref:false, linhas:[]}; blocos.push(cur); }
-    if (d.dataset.ref==="1") cur.ref = true;
-    cur.linhas.push({t: tx.replace(/\s+$/,""), cor: d.dataset.cor || ""});
-  }
-  return blocos.length ? {blocos} : slideVazio();
-}
-function veLer(){ if (!VE.ativo) return; veNormalizar(); VE.slides[VE.cur] = veLerDe([...veEd.children]); }
-function veMostrar(){
-  const s = VE.slides[VE.cur] || slideVazio();
-  veEd.innerHTML = veHtmlSlide(s) || `<div class="ve-l"><br></div>`;
-  veEd.contentEditable = S.editor ? "true" : "false";
-  veEd.classList.toggle("vazio", !(veEd.textContent||"").trim());
-  veMiniaturas(); veMedir(); veMarcarAuto();
-}
-function veMiniaturas(){
-  const pg = vePaginas(); VE.pg = pg;
-  $("ve-lista").innerHTML = VE.slides.map((s,i)=>{
-    const txt = s.blocos.map(b=>b.linhas.map(l=>`<span class="${l.cor==="am"?"am":b.ref&&l.cor!=="br"?"rf":""}">${esc(l.t)}</span>`).join("\n")).join("\n\n");
-    const n = (pg.porSlide[i]||[]).length;
-    return `<li draggable="${S.editor}" data-i="${i}" class="${i===VE.cur?"atual":""}" title="Slide ${i+1}${n>1?` — no telão vira ${n} slides`:""}"><span class="n">${i+1}</span>${n>1?`<span class="vira">vira ${n}</span>`:""}${txt || '<span style="opacity:.5">vazio</span>'}</li>`;
-  }).join("");
-}
-function veMedir(){
-  const st = $("ve-stage"), box = $("ve-sbox"); if (!st.clientHeight) return;
-  ajustar(box, st);
-  const base = tamanhoBase(st.clientHeight), fs = parseFloat(box.style.fontSize)||base;
-  const pg = VE.pg || vePaginas(), n = (pg.porSlide[VE.cur]||[]).length;
-  const repete = S.layout?.refraoRepetir !== false && (vePartesTelao().txt || "").split("\n\n").length > (veTextoSlide(VE.slides[VE.cur])||"").split("\n\n").length;
-  let msg = `Slide ${VE.cur+1} de ${VE.slides.length} · no telão o canto terá ${pg.total} slide${pg.total===1?"":"s"}. `;
-  if (n > 1) msg += `Este slide não cabe inteiro${repete ? " com o refrão repetido no fim" : ""} e vira ${n} no telão. Use “Dividir aqui” onde preferir a quebra.`;
-  else if (n === 1) msg += repete ? "Cabe no telão, já com o refrão repetido no fim." : "Cabe no telão.";
-  if (VE.fixosAntes === false) msg += " Ao salvar, o telão passa a usar exatamente estes slides.";
-  $("ve-info").textContent = msg;
-  if (n > 1 && S.editor && VE.slides[VE.cur].blocos.length > 1){ const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn-auto"; bt.dataset.ve = "auto"; bt.textContent = "Dividir igual ao telão"; $("ve-info").append(" ", bt); }
-  $("ve-info").className = "hint ve-info" + (n > 1 ? " alerta" : "");
-}
-function veGuardar(){ VE.hist.push(JSON.stringify({s:VE.slides, c:VE.cur})); if (VE.hist.length > 60) VE.hist.shift(); VE.fut = []; }
-function veMudou(){ veMiniaturas(); veMedir(); veMarcarAuto(); }
-function veIr(i){ veLer(); VE.cur = Math.max(0, Math.min(VE.slides.length-1, i)); veMostrar(); }
-function veAbrir(texto){
-  VE.ativo = true; VE.slides = veParse(texto); VE.cur = 0; VE.hist = []; VE.fut = [];
-  $("ve").hidden = false; $("ve-texto").hidden = true; $("ve-modo").textContent = "Editar como texto";
-  $("dlg").classList.add("ve-on"); veMostrar(); requestAnimationFrame(veMedir);
-}
-function veFechar(){ veLer(); $("ed-partes").value = veSerial(); VE.ativo = false; $("ve").hidden = true; $("ve-texto").hidden = false; $("ve-modo").textContent = "Voltar ao editor visual"; $("dlg").classList.remove("ve-on"); }
-$("ve-modo").onclick = ()=>{ if (VE.ativo) veFechar(); else veAbrir($("ed-partes").value); };
-function linhasSelecionadas(){
-  const sel = getSelection(); if (!sel.rangeCount) return [];
-  const topo = n=>{ while (n && n.parentNode !== veEd) n = n.parentNode; return n && n.nodeType===1 ? n : null; };
-  const a = topo(sel.anchorNode), b = topo(sel.focusNode); if (!a) return [];
-  const filhos = [...veEd.children]; let i = filhos.indexOf(a), j = filhos.indexOf(b || a); if (i > j) [i,j] = [j,i];
-  return filhos.slice(i, j+1);
-}
-function blocoDe(linha){
-  const filhos = [...veEd.children]; let i = filhos.indexOf(linha), j = i;
-  const vazia = d=>!(d.textContent||"").trim();
-  while (i > 0 && !vazia(filhos[i-1])) i--; while (j < filhos.length-1 && !vazia(filhos[j+1])) j++;
-  return filhos.slice(i, j+1).filter(d=>!vazia(d));
-}
-const caixa = (t, modo) => modo==="maiusc" ? t.toLocaleUpperCase("pt-BR") : t.toLocaleLowerCase("pt-BR").replace(/^(\P{L}*)(\p{L})/u, (m,a,b)=>a + b.toLocaleUpperCase("pt-BR"));
-// quebra o slide atual pelas estrofes, do jeito que o telão vai mostrar (cada pedaço cabe em 1 slide)
-function veDividirComoTelao(){
-  const orig = VE.slides, i = VE.cur, blocos = orig[i].blocos, novos = [];
-  let resto = blocos;
-  while (resto.length){
-    let k = resto.length;
-    for (; k > 1; k--){
-      VE.slides = [...orig.slice(0,i), ...novos, {blocos:resto.slice(0,k)}, ...(k<resto.length?[{blocos:resto.slice(k)}]:[]), ...orig.slice(i+1)];
-      if ((vePaginas().porSlide[i+novos.length]||[]).length <= 1) break;
-    }
-    novos.push({blocos:resto.slice(0,k)}); resto = resto.slice(k);
-  }
-  VE.slides = [...orig.slice(0,i), ...novos, ...orig.slice(i+1)]; VE.pg = null;
-}
-function veAcao(acao){
-  if (!S.editor && acao !== "tela") return;
-  if (acao === "desfazer" || acao === "refazer"){
-    veLer(); const de = acao==="desfazer" ? VE.hist : VE.fut, para = acao==="desfazer" ? VE.fut : VE.hist;
-    if (!de.length) return; para.push(JSON.stringify({s:VE.slides, c:VE.cur})); const o = JSON.parse(de.pop()); VE.slides = o.s; VE.cur = Math.min(o.c, VE.slides.length-1); veMostrar(); return;
-  }
-  if (acao === "tela"){ veLer(); return veTela(); }
-  veLer(); veGuardar();
-  if (acao === "auto"){ veDividirComoTelao(); return veMostrar(); }
-  if (["br","am","normal"].includes(acao)){
-    const ls = linhasSelecionadas(); if (!ls.length){ VE.hist.pop(); return; }
-    ls.forEach(d=>{ if ((d.textContent||"").trim()){ if (acao==="normal") delete d.dataset.cor; else d.dataset.cor = acao; } });
-    veLer(); veMudou(); return;
-  }
-  if (acao === "refrao"){
-    const l = linhasSelecionadas()[0]; if (!l || !(l.textContent||"").trim()){ VE.hist.pop(); setSt("ed-fmt-st","Coloque o cursor numa linha da estrofe do refrão.",""); return; }
-    const bloco = blocoDe(l), liga = bloco.some(d=>d.dataset.ref!=="1");
-    bloco.forEach(d=>{ if (liga) d.dataset.ref = "1"; else delete d.dataset.ref; });
-    veLer(); veMudou(); return;
-  }
-  if (acao === "dividir"){
-    const l = linhasSelecionadas()[0], filhos = [...veEd.children], i = filhos.indexOf(l);
-    if (i <= 0){ VE.hist.pop(); setSt("ed-fmt-st","Coloque o cursor na linha que deve abrir o slide novo.",""); return; }
-    const a = veLerDe(filhos.slice(0, i)), b = veLerDe(filhos.slice(i));
-    VE.slides.splice(VE.cur, 1, a, b); VE.cur++; veMostrar(); return;
-  }
-  if (acao === "juntar"){
-    if (VE.cur >= VE.slides.length-1){ VE.hist.pop(); return; }
-    const a = VE.slides[VE.cur], b = VE.slides[VE.cur+1];
-    VE.slides.splice(VE.cur, 2, {blocos:[...a.blocos, ...b.blocos].filter(x=>x.linhas.some(l=>l.t.trim()))});
-    veMostrar(); return;
-  }
-  if (acao === "maiusc" || acao === "frase"){ VE.slides.forEach(s=>s.blocos.forEach(b=>b.linhas.forEach(l=>l.t = caixa(l.t, acao)))); veMostrar(); return; }
-  if (acao === "limpar"){
-    VE.slides = VE.slides.map(s=>({blocos: s.blocos.map(b=>({...b, linhas: b.linhas
-      .map(l=>({...l, t:l.t.replace(/\(\s*\d+\s*\/\s*\d+\s*\)/g,"").replace(/^\s*\d+\s*\/\s*\d+\s*$/,"").replace(/[ \t]+/g," ").trim()}))
-      .filter(l=>l.t && !linhaDeCifra(l.t) && !SEP_SLIDE.test(l.t))})).filter(b=>b.linhas.length)})).filter(s=>s.blocos.length);
-    if (!VE.slides.length) VE.slides = [slideVazio()];
-    VE.cur = Math.min(VE.cur, VE.slides.length-1); veMostrar(); setSt("ed-fmt-st","Limpo: cifras, numeração e espaços sobrando saíram.","ok"); return;
-  }
-  if (acao === "novo"){ VE.slides.splice(VE.cur+1, 0, slideVazio()); VE.cur++; veMostrar(); veEd.focus(); return; }
-  if (acao === "duplicar"){ VE.slides.splice(VE.cur+1, 0, JSON.parse(JSON.stringify(VE.slides[VE.cur]))); VE.cur++; veMostrar(); return; }
-  if (acao === "excluir"){ if (VE.slides.length <= 1){ VE.slides = [slideVazio()]; } else VE.slides.splice(VE.cur, 1); VE.cur = Math.min(VE.cur, VE.slides.length-1); veMostrar(); return; }
-  VE.hist.pop();
-}
-// botões não roubam o cursor do slide
-document.querySelectorAll("#ve [data-ve]").forEach(b=>{ b.addEventListener("mousedown", e=>e.preventDefault()); b.addEventListener("click", ()=>veAcao(b.dataset.ve)); });
-$("ve-info").addEventListener("click", e=>{ const b = e.target.closest("[data-ve]"); if (b) veAcao(b.dataset.ve); });
-veEd.addEventListener("input", ()=>{ clearTimeout(VE.tInput); veNormalizar(); veMedir(); VE.tInput = setTimeout(()=>{ const antes = JSON.stringify(VE.slides); veLer(); if (JSON.stringify(VE.slides) !== antes){ VE.hist.push(JSON.stringify({s:JSON.parse(antes), c:VE.cur})); VE.fut = []; } veMiniaturas(); veMarcarAuto(); }, 500); });
-veEd.addEventListener("keydown", e=>{
-  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); veAcao(e.shiftKey ? "refazer" : "desfazer"); }
-  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="y"){ e.preventDefault(); veAcao("refazer"); }
-  else if (e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); veAcao("dividir"); }
-});
-veEd.addEventListener("paste", e=>{
-  if (!S.editor) return;
-  e.preventDefault();
-  const txt = (e.clipboardData?.getData("text") || "").replace(/\r/g,"");
-  if (!txt) return;
-  veLer();
-  const vazio = !veSerial().trim();
-  if (vazio && txt.trim().split("\n").length > 1){
-    veGuardar();
-    const f = formatarLetra(txt, $("ed-mai").checked);
-    if (!$("ed-tit").value.trim() && f.titulo) $("ed-tit").value = f.titulo;
-    if (!$("ed-aut").value.trim() && f.autor) $("ed-aut").value = f.autor;
-    VE.slides = veParse(f.partes.join("\n---\n")); VE.cur = 0; veMostrar();
-    setSt("ed-fmt-st", `Letra arrumada em ${VE.slides.length} slide${VE.slides.length>1?"s":""}. Confira e ajuste.`, "ok");
-  } else document.execCommand("insertText", false, txt);
-});
-// miniaturas: clicar abre, arrastar muda a ordem
-$("ve-lista").addEventListener("click", e=>{ const li = e.target.closest("li[data-i]"); if (li) veIr(+li.dataset.i); });
-let veArr = null;
-$("ve-lista").addEventListener("dragstart", e=>{ const li = e.target.closest("li[data-i]"); if (!li || !S.editor) return; veLer(); veArr = +li.dataset.i; li.classList.add("arrastando"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(veArr)); });
-$("ve-lista").addEventListener("dragover", e=>{ const li = e.target.closest("li[data-i]"); if (veArr==null || !li) return; e.preventDefault(); document.querySelectorAll("#ve-lista li.alvo").forEach(x=>x.classList.remove("alvo")); li.classList.add("alvo"); });
-$("ve-lista").addEventListener("dragend", ()=>{ veArr = null; document.querySelectorAll("#ve-lista li").forEach(x=>x.classList.remove("alvo","arrastando")); });
-$("ve-lista").addEventListener("drop", e=>{
-  const li = e.target.closest("li[data-i]"); if (veArr==null || !li) return; e.preventDefault();
-  const para = +li.dataset.i; if (para === veArr) return;
-  veGuardar(); const atual = VE.slides[VE.cur]; const [m] = VE.slides.splice(veArr, 1); VE.slides.splice(para, 0, m);
-  VE.cur = VE.slides.indexOf(atual); veArr = null; veMostrar();
-});
-// mesmo caminho do telão: refrão marcado, colorido e repetido como na missa
-// como o telão vai mostrar cada slide do editor: mesmo título, refrão repetido e divisão por altura
-function vePaginas(){
-  const textos = VE.slides.map(veTextoSlide), partes = textos.filter(Boolean);
-  if (!partes.length) return {porSlide: textos.map(()=>[]), total:0};
+const linhasCheias = e => e.linhas.filter(l=>l.t.trim());
+function textoDoSlide(s){ return s.estrofes.filter(e=>linhasCheias(e).length).map(e=>escreverEstrofe({...e, linhas:linhasCheias(e)})).join("\n\n"); }
+function partesDoEditor(){ return ED.slides.map(textoDoSlide).filter(Boolean); }
+
+/* ---------- como o telão vai mostrar (mesmo caminho do montar) ---------- */
+function edHead(num){
   const tit = $("ed-tit").value.trim() || "Canto", aut = $("ed-aut").value.trim();
-  const headMed = `<div class="s-head"><span class="s-title">${esc(tit)} (9/9)</span>${aut?`<span class="s-autor">${esc(aut)}</span>`:""}</div>`;
-  // exatamente o mesmo caminho do telão (montar) para canto salvo no editor
-  const units = unidadesLetra(partesComRefrao({id:"ve-previa", partes}), headMed);
+  return `<div class="s-head"><span class="s-title">${esc(tit)}${num||""}</span>${aut?`<span class="s-autor">${esc(aut)}</span>`:""}</div>`;
+}
+function edPaginas(){
+  const textos = ED.slides.map(textoDoSlide), partes = textos.filter(Boolean);
+  if (!partes.length) return {porSlide: textos.map(()=>[]), total:0};
+  const headMed = edHead(" (9/9)");
+  const units = unidadesLetra(partesManual({partes}, S.layout?.refraoDestacar !== false), headMed);
   const grupos = []; let g = [];
   units.forEach(u=>{ g.push(u); if (u.fimParte){ grupos.push(g); g=[]; } }); if (g.length) grupos.push(g);
   const pags = grupos.map(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:corpoLetra, headSempre:true}).map(h=>h.slice(headMed.length)));
-  let k = 0;
-  const porSlide = textos.map(tx=> tx ? (pags[k++] || []) : []);
+  let k = 0; const porSlide = textos.map(tx=> tx ? (pags[k++] || []) : []);
   return {porSlide, total: porSlide.reduce((s,a)=>s+a.length, 0)};
 }
-function vePartesTelao(){
-  const textos = VE.slides.map(veTextoSlide), idx = textos.slice(0, VE.cur+1).filter(Boolean).length - 1;
-  const partes = textos.filter(Boolean);
-  if (!partes.length) return {txt:"", idx:-1, song:null};
-  const song = {id:"ve-previa", partes};
-  return {txt: partesComRefrao(song)[Math.max(0, idx)] || "", idx, song};
+// palco no tamanho certo, com a letra no mesmo tamanho do telão
+function palco(html, cls){
+  return `<div class="stage ${cls||""}"><div class="sbox">${html}</div></div>`;
 }
-function veMarcarAuto(){
-  // linhas que o sistema reconhece como refrão por se repetirem: aparecem coloridas também na edição
-  veEd.querySelectorAll(".ve-l.ve-auto").forEach(d=>d.classList.remove("ve-auto"));
-  const {idx, song} = vePartesTelao(); if (!song || idx < 0 || !veTextoSlide(VE.slides[VE.cur])) return;
-  const r = analisarRefrao(song); if (!r.tem || S.layout?.refraoDestacar === false) return;
-  let bi = 0, li = 0, dentro = false;
-  for (const d of veEd.children){
-    if (!(d.textContent||"").trim()){ if (dentro){ bi++; li = 0; dentro = false; } continue; }
-    dentro = true; if (r.marca.has(`${idx}.${bi}.${li}`)) d.classList.add("ve-auto"); li++;
+function ajustarPalcos(raiz){ raiz.querySelectorAll(".stage").forEach(st=>ajustar(st.firstElementChild, st)); }
+// numera as linhas da prévia, na mesma ordem do modelo, para tocar e mudar a cor
+function marcarLinhas(raiz, slideIdx){
+  const mapa = []; ED.slides[slideIdx].estrofes.forEach((e,ei)=>e.linhas.forEach((l,li)=>{ if (l.t.trim()) mapa.push([ei,li]); }));
+  let k = 0;
+  raiz.querySelectorAll(".s-lyr .est").forEach(est=>{
+    est.innerHTML = est.innerHTML.split("\n").map(h=>{ const m = mapa[k++]; return m ? `<span class="ed-l" data-e="${m[0]}" data-l="${m[1]}">${h}</span>` : h; }).join("\n");
+  });
+}
+
+/* ---------- desenhar ---------- */
+function edDesenhar(foco){
+  ED.cur = Math.max(0, Math.min(ED.slides.length-1, ED.cur));
+  edEstrofes(foco);
+  edAtualizar();
+}
+// só a parte que depende do texto (miniaturas e prévia): roda a cada tecla, sem mexer nas caixas de texto
+function edAtualizar(){
+  clearTimeout(ED.tRender);
+  ED.tRender = setTimeout(()=>{
+    const pg = edPaginas(); ED.pg = pg;
+    const total = pg.total, antes = pg.porSlide.slice(0, ED.cur).reduce((s,a)=>s+a.length,0);
+    // miniaturas
+    $("ed-lista").innerHTML = ED.slides.map((s,i)=>{
+      const pags = pg.porSlide[i] || [], n = pags.length;
+      const corpo = n ? pags[0] : `<p style="opacity:.45">vazio</p>`;
+      return `<li data-i="${i}" class="${i===ED.cur?"atual":""}" title="Slide ${i+1}${n>1?` — no telão vira ${n} slides`:""}"><span class="n">${i+1}</span>${n>1?`<span class="vira">vira ${n}</span>`:""}${palco(edHead("")+corpo)}</li>`;
+    }).join("");
+    ajustarPalcos($("ed-lista"));
+    $("ed-total").textContent = `· ${ED.slides.length} no editor · ${total} no telão`;
+    $("ed-slide-tit").textContent = `Slide ${ED.cur+1} de ${ED.slides.length}`;
+    // prévia do slide atual, página por página
+    const pags = pg.porSlide[ED.cur] || [];
+    $("ed-paginas").innerHTML = pags.length ? pags.map((h,j)=>`<div class="ed-pg">${pags.length>1?`<span class="tag">parte ${j+1} de ${pags.length}</span>`:""}${palco(edHead(total>1?` (${antes+j+1}/${total})`:"")+h)}</div>`).join("")
+      : `<div class="ed-pg">${palco(edHead("") + `<p style="opacity:.45">Escreva a letra ao lado.</p>`)}</div>`;
+    marcarLinhas($("ed-paginas"), ED.cur);
+    ajustarPalcos($("ed-paginas"));
+    const info = $("ed-info"), n = pags.length;
+    info.className = "ed-info" + (n > 1 ? " alerta" : "");
+    info.textContent = n > 1 ? `Este slide não cabe inteiro na tela e o telão vai mostrar em ${n} partes. Você pode dividir onde preferir com “Começar slide novo aqui”.`
+      : n === 1 ? "Cabe inteiro na tela. É assim que vai aparecer no telão." : "";
+    if (n > 1 && S.editor && ED.slides[ED.cur].estrofes.length > 1){ const b = document.createElement("button"); b.type="button"; b.className="btn"; b.dataset.a="dividir-auto"; b.textContent="Dividir igual ao telão"; info.append(b); }
+    $("ed-ins-ref").disabled = !refraoDoCanto();
+    $("ed-desfazer").disabled = !ED.hist.length; $("ed-refazer").disabled = !ED.fut.length;
+  }, 60);
+}
+function edEstrofes(foco){
+  const s = ED.slides[ED.cur], ro = !S.editor, n = s.estrofes.length;
+  $("ed-estrofes").innerHTML = s.estrofes.map((e,i)=>`
+    ${i ? `<div class="ed-entre editar"><button type="button" data-a="quebrar" data-e="${i}" title="A estrofe abaixo passa para um slide novo">✂ Começar slide novo aqui</button></div>` : ""}
+    <div class="ed-est${e.ref?" ref":""}" data-e="${i}">
+      <div class="ed-est-top">
+        <button type="button" class="ed-ref" data-a="ref" data-e="${i}" aria-pressed="${e.ref}" ${ro?"disabled":""} title="${e.ref?"É refrão: fica na cor do refrão. Toque para tirar.":"Marcar esta estrofe como refrão"}">${e.ref?"★ Refrão":"☆ Marcar como refrão"}</button>
+        <span class="rot">${e.ref?"":"Estrofe"}</span><span class="sp"></span>
+        <span class="editar">
+          <button type="button" class="ic" data-a="e-cima" data-e="${i}" ${i===0&&ED.cur===0?"disabled":""} title="Subir a estrofe (passa para o slide anterior se já for a primeira)" aria-label="Subir a estrofe">↑</button>
+          <button type="button" class="ic" data-a="e-baixo" data-e="${i}" ${i===n-1&&ED.cur===ED.slides.length-1?"disabled":""} title="Descer a estrofe (passa para o próximo slide se já for a última)" aria-label="Descer a estrofe">↓</button>
+          <button type="button" class="ic" data-a="e-del" data-e="${i}" title="Apagar a estrofe" aria-label="Apagar a estrofe">✕</button>
+        </span>
+      </div>
+      <textarea data-e="${i}" ${ro?"readonly":""} spellcheck="true" aria-label="${e.ref?"Refrão":"Estrofe "+(i+1)}" placeholder="Escreva a estrofe. Linha em branco separa estrofes.">${esc(e.linhas.map(l=>l.t).join("\n"))}</textarea>
+    </div>`).join("");
+  $("ed-estrofes").querySelectorAll("textarea").forEach(crescer);
+  if (foco != null){ const ta = $("ed-estrofes").querySelector(`textarea[data-e="${foco.e}"]`); if (ta){ ta.focus(); const p = foco.pos ?? ta.value.length; ta.setSelectionRange(p,p); } }
+}
+function crescer(ta){ ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
+
+/* ---------- histórico ---------- */
+function edGuardar(){ ED.hist.push(JSON.stringify({s:ED.slides, c:ED.cur})); if (ED.hist.length > 80) ED.hist.shift(); ED.fut = []; }
+function edVoltar(de, para){ if (!de.length) return; para.push(JSON.stringify({s:ED.slides, c:ED.cur})); const x = JSON.parse(de.pop()); ED.slides = x.s; ED.cur = x.c; edDesenhar(); }
+
+/* ---------- texto digitado ---------- */
+// guarda as cores das linhas que continuam iguais; linha em branco vira estrofe nova
+function lerTextarea(ta){
+  const s = ED.slides[ED.cur], i = +ta.dataset.e, e = s.estrofes[i];
+  const blocos = ta.value.replace(/\r/g,"").split(/\n\s*\n/);
+  const corDe = (t, j) => { const a = e.linhas[j]; if (a && a.t === t) return a.cor; const b = e.linhas.find(l=>l.t === t); return b ? b.cor : (a && a.t.trim() && t.startsWith(a.t.slice(0,8)) ? a.cor : ""); };
+  let j = 0;
+  const novas = blocos.map((b,bi)=>({ref: bi===0 ? e.ref : false, linhas: b.split("\n").map(t=>({t, cor: corDe(t, j++)}))}));
+  if (novas.length === 1){ e.linhas = novas[0].linhas; return false; }
+  // apareceu linha em branco: separa em estrofes (a parte vazia no fim vira estrofe nova para continuar digitando)
+  s.estrofes.splice(i, 1, ...novas);
+  return true;
+}
+$("ed-estrofes").addEventListener("input", e=>{
+  const ta = e.target.closest("textarea"); if (!ta) return;
+  if (!ED.tHist){ edGuardar(); } clearTimeout(ED.tHist); ED.tHist = setTimeout(()=>{ ED.tHist = null; }, 900);
+  const pos = ta.selectionStart, antesDoCursor = ta.value.slice(0, pos);
+  const separou = lerTextarea(ta);
+  crescer(ta);
+  if (separou){
+    // cursor vai para a estrofe onde ele estava
+    const idx = +ta.dataset.e + (antesDoCursor.split(/\n\s*\n/).length - 1);
+    const resto = antesDoCursor.split(/\n\s*\n/).pop();
+    edDesenhar({e: idx, pos: resto.length});
+  } else edAtualizar();
+});
+// colar várias estrofes num slide vazio: divide em slides como o “Colar a letra inteira”
+$("ed-estrofes").addEventListener("paste", e=>{
+  const ta = e.target.closest("textarea"); if (!ta || !S.editor) return;
+  const txt = e.clipboardData?.getData("text/plain") || "";
+  const vazio = !textoDoSlide(ED.slides[ED.cur]) && ED.slides.length === 1;
+  if (vazio && txt.split(/\n\s*\n/).length > 2){ e.preventDefault(); usarLetra(txt); }
+});
+
+/* ---------- ações ---------- */
+function refraoDoCanto(){ for (const s of ED.slides) for (const e of s.estrofes) if (e.ref && linhasCheias(e).length) return e; return null; }
+function caixa(t, modo){ return modo==="maiusc" ? t.toLocaleUpperCase("pt-BR") : t.toLocaleLowerCase("pt-BR").replace(/^(\P{L}*)(\p{L})/u, (m,a,b)=>a + b.toLocaleUpperCase("pt-BR")); }
+function edAcao(a, el){
+  if (!S.editor && !["tela-cheia"].includes(a)) return;
+  const s = ED.slides[ED.cur], i = el?.dataset.e != null ? +el.dataset.e : -1;
+  if (a === "tela-cheia") return edTelaCheia();
+  if (a === "colar"){ $("ed-colar-txt").value = ""; $("ed-colar").showModal(); return; }
+  edGuardar();
+  switch (a){
+    case "slide-novo": ED.slides.splice(ED.cur+1, 0, slideVazio()); ED.cur++; return edDesenhar({e:0});
+    case "slide-dup": ED.slides.splice(ED.cur+1, 0, clonar(s)); ED.cur++; break;
+    case "slide-del": if (ED.slides.length === 1) ED.slides = [slideVazio()]; else ED.slides.splice(ED.cur, 1); break;
+    case "slide-cima": if (ED.cur > 0){ [ED.slides[ED.cur-1], ED.slides[ED.cur]] = [ED.slides[ED.cur], ED.slides[ED.cur-1]]; ED.cur--; } break;
+    case "slide-baixo": if (ED.cur < ED.slides.length-1){ [ED.slides[ED.cur+1], ED.slides[ED.cur]] = [ED.slides[ED.cur], ED.slides[ED.cur+1]]; ED.cur++; } break;
+    case "estrofe-nova": s.estrofes.push(estrofeVazia()); return edDesenhar({e: s.estrofes.length-1});
+    case "refrao-inserir": { const r = refraoDoCanto(); if (r) s.estrofes.push({ref:true, linhas:clonar(linhasCheias(r))}); break; }
+    case "juntar": if (ED.cur < ED.slides.length-1){ s.estrofes.push(...ED.slides[ED.cur+1].estrofes); ED.slides.splice(ED.cur+1, 1); } break;
+    case "quebrar": ED.slides.splice(ED.cur+1, 0, {estrofes: s.estrofes.splice(i)}); break;
+    case "ref": s.estrofes[i].ref = !s.estrofes[i].ref; s.estrofes[i].linhas.forEach(l=>{ if (l.cor==="rf") l.cor=""; }); break;
+    case "e-del": s.estrofes.splice(i, 1); if (!s.estrofes.length) s.estrofes.push(estrofeVazia()); break;
+    case "e-cima":
+      if (i > 0) [s.estrofes[i-1], s.estrofes[i]] = [s.estrofes[i], s.estrofes[i-1]];
+      else if (ED.cur > 0){ ED.slides[ED.cur-1].estrofes.push(s.estrofes.shift()); if (!s.estrofes.length) ED.slides.splice(ED.cur,1); ED.cur--; }
+      break;
+    case "e-baixo":
+      if (i < s.estrofes.length-1) [s.estrofes[i+1], s.estrofes[i]] = [s.estrofes[i], s.estrofes[i+1]];
+      else if (ED.cur < ED.slides.length-1){ ED.slides[ED.cur+1].estrofes.unshift(s.estrofes.pop()); if (!s.estrofes.length){ ED.slides.splice(ED.cur,1); } else ED.cur++; }
+      break;
+    case "dividir-auto": edDividirComoTelao(); break;
+    case "maiusc": case "frase": ED.slides.forEach(x=>x.estrofes.forEach(e=>e.linhas.forEach(l=>l.t = caixa(l.t, a)))); break;
+    case "cifras": ED.slides.forEach(x=>x.estrofes.forEach(e=>{ e.linhas = e.linhas.filter(l=>!linhaDeCifra(l.t)).map(l=>({...l, t:l.t.replace(/\s*\(\s*\d+\s*\/\s*\d+\s*\)\s*$/,"").replace(/\s{2,}/g," ").trim()})); if (!e.linhas.length) e.linhas=[{t:"",cor:""}]; })); break;
+    default: ED.hist.pop(); return;
   }
+  edDesenhar();
 }
-let veTelaPags = [], veTelaI = 0;
-function veTelaMostrar(){
-  const tit = $("ed-tit").value.trim(), aut = $("ed-aut").value.trim(), n = veTelaPags.length;
-  const todas = (VE.pg || vePaginas()).total, antes = (VE.pg || vePaginas()).porSlide.slice(0, VE.cur).reduce((s,a)=>s+a.length,0);
-  const num = todas > 1 ? ` (${antes+veTelaI+1}/${todas})` : "";
-  $("ve-tsbox").innerHTML = `<div class="s-head"><span class="s-title">${esc(tit||"Canto")}${num}</span>${aut?`<span class="s-autor">${esc(aut)}</span>`:""}</div>${veTelaPags[veTelaI] || ""}`;
-  $("ve-tela").querySelector("p").textContent = n > 1 ? `Este slide vira ${n} no telão (${veTelaI+1} de ${n}). Clique para ver o próximo, Esc para voltar.` : "Clique ou aperte Esc para voltar";
+// quebra o slide atual pelas estrofes, do jeito que o telão vai mostrar
+function edDividirComoTelao(){
+  const orig = ED.slides, i = ED.cur, es = orig[i].estrofes, novos = [];
+  let resto = es;
+  while (resto.length){
+    let k = resto.length;
+    for (; k > 1; k--){
+      ED.slides = [...orig.slice(0,i), ...novos, {estrofes:resto.slice(0,k)}, ...(k<resto.length?[{estrofes:resto.slice(k)}]:[]), ...orig.slice(i+1)];
+      if ((edPaginas().porSlide[i+novos.length]||[]).length <= 1) break;
+    }
+    novos.push({estrofes:resto.slice(0,k)}); resto = resto.slice(k);
+  }
+  ED.slides = [...orig.slice(0,i), ...novos, ...orig.slice(i+1)];
+}
+function usarLetra(txt){
+  const f = formatarLetra(txt, $("ed-mai").checked, !!$("ed-tit").value.trim());
+  if (!f.partes.length) return;
+  edGuardar();
+  if (!$("ed-tit").value.trim() && f.titulo) $("ed-tit").value = f.titulo;
+  if (!$("ed-aut").value.trim() && f.autor) $("ed-aut").value = f.autor;
+  ED.slides = f.partes.map(p=>({estrofes: p.split(/\n\s*\n/).map(lerEstrofe)}));
+  ED.cur = 0; edDesenhar();
+}
+$("ed-colar").addEventListener("close", ()=>{ if ($("ed-colar").returnValue === "ok" && $("ed-colar-txt").value.trim()) usarLetra($("ed-colar-txt").value); });
+$("dlg").addEventListener("click", e=>{
+  const b = e.target.closest("[data-a]"); if (b && $("dlg").contains(b) && !b.closest("#ed-menu")){ e.preventDefault(); edAcao(b.dataset.a, b); return; }
+  const li = e.target.closest("#ed-lista li[data-i]"); if (li){ ED.cur = +li.dataset.i; edDesenhar(); return; }
+  const l = e.target.closest(".ed-l"); if (l && S.editor){ abrirMenuCor(l); return; }
+  if (!e.target.closest("#ed-menu")) fecharMenuCor();
+});
+$("ed-desfazer").onclick = ()=>edVoltar(ED.hist, ED.fut);
+$("ed-refazer").onclick = ()=>edVoltar(ED.fut, ED.hist);
+$("dlg").addEventListener("keydown", e=>{
+  if (!(e.ctrlKey || e.metaKey) || !S.editor) return;
+  const k = e.key.toLowerCase();
+  if (k === "z" && !e.shiftKey){ e.preventDefault(); edVoltar(ED.hist, ED.fut); }
+  else if (k === "y" || (k === "z" && e.shiftKey)){ e.preventDefault(); edVoltar(ED.fut, ED.hist); }
+});
+["ed-tit","ed-aut"].forEach(id=>$(id).addEventListener("input", edAtualizar));
+
+/* ---------- cor de cada linha: toque na linha da prévia ---------- */
+function abrirMenuCor(span){
+  const e = ED.slides[ED.cur].estrofes[+span.dataset.e], l = e?.linhas[+span.dataset.l]; if (!l) return;
+  fecharMenuCor(); span.classList.add("sel");
+  const atual = l.cor || (e.ref ? "rf" : "");
+  const m = $("ed-menu"); ED.menu = {e:+span.dataset.e, l:+span.dataset.l};
+  m.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked", String(b.dataset.cor === atual)));
+  m.hidden = false;
+  const r = span.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + "px";
+  m.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + "px";
+  m.querySelector('[aria-checked="true"]')?.focus();
+}
+function fecharMenuCor(){ $("ed-menu").hidden = true; ED.menu = null; document.querySelectorAll(".ed-l.sel").forEach(x=>x.classList.remove("sel")); }
+$("ed-menu").addEventListener("click", ev=>{
+  const b = ev.target.closest("button[data-cor]"); if (!b || !ED.menu) return;
+  const e = ED.slides[ED.cur].estrofes[ED.menu.e], l = e.linhas[ED.menu.l];
+  edGuardar();
+  let cor = b.dataset.cor;
+  if (e.ref && cor === "rf") cor = "";                   // dentro do refrão, “Refrão” já é o normal
+  else if (e.ref && cor === "") cor = "nr";              // linha normal dentro do refrão
+  l.cor = cor; fecharMenuCor(); edAtualizar();
+});
+$("ed-menu").addEventListener("keydown", e=>{ if (e.key === "Escape"){ e.stopPropagation(); e.preventDefault(); fecharMenuCor(); } });
+
+/* ---------- tela cheia ---------- */
+let telaPags = [], telaI = 0;
+function edTelaMostrar(){
+  const pg = ED.pg || edPaginas(), antes = pg.porSlide.slice(0, ED.cur).reduce((s,a)=>s+a.length,0);
+  $("ve-tsbox").innerHTML = edHead(pg.total > 1 ? ` (${antes+telaI+1}/${pg.total})` : "") + (telaPags[telaI] || "");
+  $("ve-tela").querySelector("p").textContent = telaPags.length > 1 ? `Parte ${telaI+1} de ${telaPags.length}. Clique para ver a próxima, Esc para voltar.` : "Clique ou aperte Esc para voltar";
   requestAnimationFrame(()=>ajustar($("ve-tsbox"), $("ve-tstage")));
 }
-function veTela(){
-  veTelaPags = (VE.pg = vePaginas()).porSlide[VE.cur] || []; veTelaI = 0;
-  $("ve-tela").showModal(); veTelaMostrar();
-}
-$("ve-tela").addEventListener("click", ()=>{ if (veTelaI < veTelaPags.length-1){ veTelaI++; veTelaMostrar(); } else $("ve-tela").close(); });
-new ResizeObserver(()=>{ if (VE.ativo) veMedir(); }).observe($("ve-stage"));
+function edTelaCheia(){ telaPags = (ED.pg = edPaginas()).porSlide[ED.cur] || []; telaI = 0; $("ve-tela").showModal(); edTelaMostrar(); }
+$("ve-tela").addEventListener("click", ()=>{ if (telaI < telaPags.length-1){ telaI++; edTelaMostrar(); } else $("ve-tela").close(); });
+if (window.ResizeObserver) new ResizeObserver(()=>{ if ($("dlg").open) edAtualizar(); }).observe($("ed-paginas"));
+
+/* ---------- abrir, salvar, excluir ---------- */
 function editar(song){
-  editando = song; $("ed-h").textContent = !S.editor ? "Letra do canto" : song ? "Editar canto" : "Novo canto";
-  ["ed-tit","ed-aut","ed-partes"].forEach(id=>$(id).readOnly=!S.editor); $("ed-save").hidden=!S.editor;
-  setSt("ed-fmt-st","",""); $("ed-tit").value = song?.titulo||""; $("ed-aut").value=song?.autor||""; $("ed-partes").value = (song?.partes||[]).join("\n---\n"); $("ed-cifra").value = song?.cifra || ""; $("ed-revisado").checked = !!song?.revisado_em; $("ed-revisado-info").textContent = infoRevisado(song); $("ed-cifra-box").open = !!song?.cifra;
-  $("ed-del").hidden = !song || !S.editor; $("ed-conf").hidden = true; $("ed-del").dataset.arm="";
+  editando = song;
+  $("ed-h").textContent = !S.editor ? "Letra do canto" : song ? "Editar canto" : "Novo canto";
+  ["ed-tit","ed-aut","ed-cifra"].forEach(id=>$(id).readOnly = !S.editor);
+  $("ed-save").hidden = !S.editor;
+  $("ed-tit").value = song?.titulo || ""; $("ed-aut").value = song?.autor || ""; $("ed-cifra").value = song?.cifra || "";
+  $("ed-revisado").checked = !!song?.revisado_em; $("ed-revisado-info").textContent = infoRevisado(song); $("ed-cifra-box").open = !!song?.cifra;
+  $("ed-del").hidden = !song || !S.editor; $("ed-conf").hidden = true; $("ed-del").dataset.arm = "";
+  const antigo = song && !song.refrao_manual && S.editor;
+  $("ed-aviso").hidden = !antigo;
+  $("ed-aviso").innerHTML = antigo ? "<b>Confira este canto.</b> Ele ainda não foi salvo no editor novo, então o refrão foi marcado sozinho, como o telão vinha mostrando. Tire ou ponha o refrão onde quiser e salve: daí em diante o telão mostra só o que está aqui." : "";
+  ED.slides = modeloDoCanto(song); ED.cur = 0; ED.hist = []; ED.fut = []; ED.tHist = null;
+  fecharMenuCor();
   $("dlg").showModal();
-  VE.fixosAntes = song ? !!song.slides_fixos || S.layout?.juntarPartes === false : true;
-  veAbrir($("ed-partes").value);
+  edDesenhar();
+  if (!song && S.editor) setTimeout(()=>$("ed-tit").focus(), 50);
 }
 $("ed-cancel").onclick = ()=>$("dlg").close();
-$("dlg").addEventListener("close", ()=>{ VE.ativo = false; $("dlg").classList.remove("ve-on"); if ($("ve-tela").open) $("ve-tela").close(); });
+$("dlg").addEventListener("close", ()=>{ fecharMenuCor(); if ($("ve-tela").open) $("ve-tela").close(); });
 $("ed-form").addEventListener("submit", async e=>{
   e.preventDefault();
-  const titulo=$("ed-tit").value.trim(); if (!titulo) return;
-  if (VE.ativo){ veLer(); $("ed-partes").value = veSerial(); }
-  const partes = dividirPartes($("ed-partes").value);
-  if (!partes.length && VE.ativo){ veEd.focus(); setSt("ed-fmt-st","Escreva ou cole a letra no slide.","err"); return; }
-  if (!partes.length){ $("ed-partes").focus(); return; }
+  const titulo = $("ed-tit").value.trim();
+  if (!titulo){ $("ed-tit").focus(); return; }
+  const partes = partesDoEditor();
+  if (!partes.length){ $("ed-conf").hidden = false; $("ed-conf").textContent = "Escreva a letra antes de salvar."; return; }
   const cifra = $("ed-cifra").value.replace(/\s+$/,"") || null;
-  const rev = $("ed-revisado").checked ? {revisado_em:new Date().toISOString(), revisado_por:quemSou()} : {revisado_em:null, revisado_por:null};
-  const song = editando ? {...editando, titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev, slides_fixos:true} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), titulo, autor:$("ed-aut").value.trim(), partes, origem:"manual", cifra, ...rev, slides_fixos:true};
-  $("ed-save").disabled=true;
-  try{ await gravarCanto(song); $("dlg").close(); }catch(err){ $("ed-conf").hidden=false; $("ed-conf").textContent = err?.code==="invalid_argument" ? "Sem permissão para editar o acervo." : "Não consegui salvar. Tente de novo."; }
-  $("ed-save").disabled=false;
+  const rev = $("ed-revisado").checked ? {revisado_em: editando?.revisado_em || new Date().toISOString(), revisado_por: editando?.revisado_por || quemSou()} : {revisado_em:null, revisado_por:null};
+  const base = {titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev, slides_fixos:true, refrao_manual:true};
+  const song = editando ? {...editando, ...base} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), origem:"manual", ...base};
+  $("ed-save").disabled = true;
+  try{ await gravarCanto(song); $("dlg").close(); }
+  catch(err){ $("ed-conf").hidden = false; $("ed-conf").textContent = err?.code==="invalid_argument" ? "Sem permissão para editar o acervo." : "Não consegui salvar. Tente de novo."; }
+  $("ed-save").disabled = false;
 });
 $("ed-del").onclick = async ()=>{
-  if ($("ed-del").dataset.arm!=="1"){ $("ed-del").dataset.arm="1"; $("ed-conf").textContent="Clique de novo para confirmar"; $("ed-conf").hidden=false; return; }
-  try{ await apagarCanto(editando); $("dlg").close(); }catch{ $("ed-conf").textContent="Não consegui excluir."; }
+  if ($("ed-del").dataset.arm !== "1"){ $("ed-del").dataset.arm = "1"; $("ed-conf").textContent = "Clique de novo para excluir de vez"; $("ed-conf").hidden = false; return; }
+  try{ await apagarCanto(editando); $("dlg").close(); }catch{ $("ed-conf").textContent = "Não consegui excluir."; }
 };
+
 
 
 /* ---------------- Supabase ---------------- */
@@ -3170,7 +3276,7 @@ function erroAmigavel(e){
 
 /* ---------- acervo ---------- */
 function aplicarSongs(rows){
-  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null, slides_fixos:!!r.slides_fixos}; indexar(s); return s; });
+  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null, slides_fixos:!!r.slides_fixos, refrao_manual:!!r.refrao_manual}; indexar(s); return s; });
   all.sort((a,b)=>a.titulo.localeCompare(b.titulo,"pt-BR"));
   S.songs = all; S.songById = new Map(all.map(s=>[s.id,s]));
   const nomes = [...new Set(all.map(s=>s.titulo + (s.autor ? " — " + s.autor : "")))];
@@ -3181,7 +3287,7 @@ function aplicarSongs(rows){
 async function carregarAcervo(){
   const rows=[]; const passo=1000;
   for (let i=0;;i+=passo){
-    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por,slides_fixos").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
+    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por,slides_fixos,refrao_manual").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
     if (error){ $("acervo-info").textContent="Não consegui abrir o acervo. Recarregue a página."; return; }
     rows.push(...data); if (data.length < passo) break;
   }
@@ -3192,7 +3298,7 @@ function recarregarAcervoEmBreve(){ clearTimeout(tAcervo); tAcervo=setTimeout(ca
 
 async function gravarCanto(song){
   const antes = S.songById.get(song.id);
-  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null, slides_fixos:!!song.slides_fixos,
+  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null, slides_fixos:!!song.slides_fixos, refrao_manual:!!song.refrao_manual,
     paroquia_id: antes ? (antes.paroquia_id ?? null) : (PAR.curadora ? null : PAR.id)};
   if (antes && antes.paroquia_id == null && !PAR.curadora){ body.id = song.id + "-" + PAR.slug; body.paroquia_id = PAR.id; } // versão local de um canto comum
   const {error} = await sb.from("musicas").upsert(body);
@@ -3795,7 +3901,7 @@ function sugerirCantos(linhas){
     itens = candidatos(q, k).map(x=>x.song);
     if (itens.length === 1 && norm(itens[0].titulo) === norm(q)){ fechar(inp); return; }  // já está escrito certinho
     inpAtual = inp; ativo = -1;
-    ul.innerHTML = itens.length ? itens.map((s,i)=>{ const trecho = String((s.partes||[])[0]||"").split("\n").find(l=>l.trim()) || "";
+    ul.innerHTML = itens.length ? itens.map((s,i)=>{ const trecho = letraLimpa((s.partes||[])[0]).split("\n").find(l=>l.trim()) || "";
       return `<li role="option" id="${inp.id}-o${i}" aria-selected="false"><b>${s.revisado_em ? '<span class="rev-mini" title="Revisado"></span> ' : ""}${esc(s.titulo)}</b><small>${esc([s.autor, trecho].filter(Boolean).join(" · "))}</small></li>`; }).join("")
       : `<li class="vazio">Nenhum canto do acervo com “${esc(q)}”. Confira o nome ou cadastre na aba Acervo.</li>`;
     ul.hidden = false; inp.setAttribute("aria-expanded","true");
