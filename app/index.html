@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Telão Missa</title>
-<meta name="versao" content="2026-12-27-01">
+<meta name="versao" content="2026-12-27-02">
 <meta name="description" content="Leituras do dia, cantos e avisos da missa num só roteiro, prontos para o telão.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314161C'/%3E%3Cg fill='%23FFD43B'%3E%3Crect x='9' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='35' y='14' width='20' height='10' rx='2.5'/%3E%3Crect x='9' y='29' width='20' height='21' rx='2.5'/%3E%3Crect x='35' y='29' width='20' height='21' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -371,6 +371,9 @@ span.rev:not([data-rev]){cursor:default}
 .ed-l.sel{background:rgb(255 255 255 / .24);box-shadow:0 0 0 .08em rgb(255 255 255 / .5)}
 .so-leitura .ed-l{cursor:default}.so-leitura .ed-l:hover{background:none}
 .ed-info{margin:0;font-size:.9rem;color:var(--muted)}
+.ed-fonte{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.88rem;color:var(--muted)}
+.ed-fonte .btn:not(.link){padding:4px 12px;font-size:.95rem}
+.ed-fonte b{min-width:3.2em;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
 .ed-info.alerta{color:var(--warn)}
 .ed-info .btn{padding:3px 10px;font-size:.82rem;margin-left:6px}
 .ed-legenda{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.82rem;color:var(--muted)}
@@ -1187,6 +1190,14 @@ header.top .btn:hover{border-color:var(--luz)}
       <section class="ed-tela" aria-label="Como fica no telão">
         <div class="ed-col-tit">No telão <button type="button" class="btn link" data-a="tela-cheia">Ver em tela cheia</button></div>
         <div id="ed-paginas" class="ed-paginas"></div>
+        <div class="ed-fonte editar" role="group" aria-label="Tamanho da letra deste slide">
+          <span>Tamanho da letra deste slide</span>
+          <button type="button" class="btn" data-a="fonte-menos" id="ed-fonte-menos" title="Letra menor" aria-label="Letra menor">A−</button>
+          <b id="ed-fonte-v">100%</b>
+          <button type="button" class="btn" data-a="fonte-mais" id="ed-fonte-mais" title="Letra maior" aria-label="Letra maior">A+</button>
+          <button type="button" class="btn link" data-a="fonte-normal">Normal</button>
+          <button type="button" class="btn link" data-a="fonte-todos" id="ed-fonte-todos">Usar em todos os slides</button>
+        </div>
         <p class="ed-info" id="ed-info" aria-live="polite"></p>
         <div class="ed-legenda editar">Toque numa linha do telão para mudar a cor dela:
           <span><i style="background:var(--s-fg,#fff)"></i>Normal</span><span><i style="background:var(--s-rc,var(--s-hc,#ffe500))"></i>Refrão</span><span><i style="background:#fff;outline:1px solid #888"></i>Branco</span><span><i style="background:var(--s-am,#FFD43B)"></i>Amarelo</span></div>
@@ -1417,7 +1428,7 @@ function partesManual(song, destacar){
 }
 // texto do canto sem as marcações internas (para listas e resumos)
 function letraLimpa(t){ return String(t||"").split("\n").map(l=>l.replace(/\u2063/g,"").replace(RE_COR,"").replace(RE_ROT_REFRAO,"").replace(RE_COR,"")).join("\n"); }
-function corpoLetra(t){ return `<div class="s-lyr">${String(t).split(/\n\s*\n/).map(e=>`<div class="est">${e.split("\n").map(linhaLetra).join("\n")}</div>`).join("")}</div>`; }
+function corpoLetra(t, esc){ return `<div class="s-lyr"${esc && esc !== 1 ? ` style="font-size:${esc}em"` : ""}>${String(t).split(/\n\s*\n/).map(e=>`<div class="est">${e.split("\n").map(linhaLetra).join("\n")}</div>`).join("")}</div>`; }
 
 /* refrão: linhas que se repetem em estrofes diferentes, ou estrofe marcada com "Refrão:" */
 const RE_ROT_REFRAO = /^\s*(refr[aã]o|ref\.?|r\.?)\s*[:\-–—)]\s*/i;
@@ -1482,13 +1493,14 @@ function partesComRefrao(song, opc){
     return out.join("\n\n");
   });
 }
-function unidadesLetra(partes, head){
+function unidadesLetra(partes, head, escalas){
   const us = [];
   partes.forEach((p, pi)=>{
+    const esc = escalas?.[pi] || 1;
     String(p).split(/\n\s*\n/).forEach((estrofe, ei)=>{
       const sep = us.length ? "\n\n" : "";
-      if (cabe(head + corpoLetra(estrofe), false)) us.push({t:estrofe, sep});
-      else estrofe.split("\n").forEach((l,li)=>us.push({t:l, sep: li ? "\n" : sep}));
+      if (cabe(head + corpoLetra(estrofe, esc), false)) us.push({t:estrofe, sep, esc});
+      else estrofe.split("\n").forEach((l,li)=>us.push({t:l, sep: li ? "\n" : sep, esc}));
     });
     if (us.length) us[us.length-1].fimParte = true;
   });
@@ -2308,13 +2320,14 @@ function montar(){
       if (escolhido){
         const cab = n => `<div class="s-head"><span class="s-title">${esc(escolhido.titulo)}${n}</span>${escolhido.autor?`<span class="s-autor">${esc(escolhido.autor)}</span>`:""}</div>`;
         const headMed = cab(" (9/9)");
-        const units = unidadesLetra(partesComRefrao(escolhido), headMed);
+        const escs = escolhido.slides_fixos && Array.isArray(escolhido.escalas) ? escolhido.escalas : null;
+        const units = unidadesLetra(partesComRefrao(escolhido), headMed, escs);
         // respeita as divisões originais quando cabem; senão quebra pela altura
         const grupos = []; let g = [];
         // canto salvo no editor de slides: o telão usa exatamente aqueles slides (só divide se não couber)
         if (!escolhido.slides_fixos && S.layout?.juntarPartes !== false) grupos.push(units);
         else { units.forEach(u=>{ g.push(u); if (u.fimParte){ grupos.push(g); g=[]; } }); if (g.length) grupos.push(g); }
-        const pags = grupos.flatMap(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:corpoLetra, headSempre:true}).map(h=>h.slice(headMed.length)));
+        const pags = grupos.flatMap(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:t=>corpoLetra(t, gr[0]?.esc), headSempre:true}).map(h=>h.slice(headMed.length)));
         const n = pags.length;
         const gv = semMusicos() ? gravacaoDe(chave, escolhido) : null;
         push(mo.id, pags.map((corpo,i)=>({html: cab(n>1?` (${i+1}/${n})`:"") + corpo, rotulo:`${escolhido.titulo}${n>1?` ${i+1}/${n}`:""}`, songId:escolhido.id, pag:i, pags:n, ...(gv ? {gravKey:`${chave}|${escolhido.id}|${gv.url}`, grav:{...gv, titulo:escolhido.titulo}} : {})})));
@@ -2961,7 +2974,8 @@ function modeloDoCanto(song){
   const manual = !!song.refrao_manual;
   // canto antigo: abre exatamente como o telão mostrava (refrão achado sozinho e repetido), para a equipe conferir
   const partes = manual ? song.partes : partesComRefrao(song, {destacar:true});
-  const slides = partes.map(p=>({estrofes: String(p).split(/\n\s*\n/).filter(b=>b.trim()).map(b=>{
+  const escs = Array.isArray(song.escalas) ? song.escalas : [];
+  const slides = partes.map((p, pi)=>({esc: escs[pi] || 1, estrofes: String(p).split(/\n\s*\n/).filter(b=>b.trim()).map(b=>{
     if (manual) return lerEstrofe(b);
     const linhas = b.split("\n").filter(l=>l.trim()).map(l=>{
       const rf = l.startsWith(MR); if (rf) l = l.slice(1);
@@ -2988,10 +3002,11 @@ function edPaginas(){
   const textos = ED.slides.map(textoDoSlide), partes = textos.filter(Boolean);
   if (!partes.length) return {porSlide: textos.map(()=>[]), total:0};
   const headMed = edHead(" (9/9)");
-  const units = unidadesLetra(partesManual({partes}, S.layout?.refraoDestacar !== false), headMed);
+  const escs = ED.slides.filter((s,i)=>textos[i]).map(s=>s.esc || 1);
+  const units = unidadesLetra(partesManual({partes}, S.layout?.refraoDestacar !== false), headMed, escs);
   const grupos = []; let g = [];
   units.forEach(u=>{ g.push(u); if (u.fimParte){ grupos.push(g); g=[]; } }); if (g.length) grupos.push(g);
-  const pags = grupos.map(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:corpoLetra, headSempre:true}).map(h=>h.slice(headMed.length)));
+  const pags = grupos.map(gr=>paginar({head:headMed, units:gr.map((u,i)=>i?u:{...u, sep:""}), corpo:t=>corpoLetra(t, gr[0]?.esc), headSempre:true}).map(h=>h.slice(headMed.length)));
   let k = 0; const porSlide = textos.map(tx=> tx ? (pags[k++] || []) : []);
   return {porSlide, total: porSlide.reduce((s,a)=>s+a.length, 0)};
 }
@@ -3038,10 +3053,14 @@ function edAtualizar(){
     ajustarPalcos($("ed-paginas"));
     const info = $("ed-info"), n = pags.length;
     info.className = "ed-info" + (n > 1 ? " alerta" : "");
-    info.textContent = n > 1 ? `Este slide não cabe inteiro na tela e o telão vai mostrar em ${n} partes. Você pode dividir onde preferir com “Começar slide novo aqui”.`
+    info.textContent = n > 1 ? `Este slide não cabe inteiro na tela e o telão vai mostrar em ${n} partes. Você pode diminuir a letra (A−) ou dividir onde preferir com “Começar slide novo aqui”.`
       : n === 1 ? "Cabe inteiro na tela. É assim que vai aparecer no telão." : "";
     if (n > 1 && S.editor && ED.slides[ED.cur].estrofes.length > 1){ const b = document.createElement("button"); b.type="button"; b.className="btn"; b.dataset.a="dividir-auto"; b.textContent="Dividir igual ao telão"; info.append(b); }
     $("ed-ins-ref").disabled = !refraoDoCanto();
+    const esc = ED.slides[ED.cur].esc || 1;
+    $("ed-fonte-v").textContent = Math.round(esc * 100) + "%";
+    $("ed-fonte-menos").disabled = esc <= 0.6; $("ed-fonte-mais").disabled = esc >= 1.2;
+    $("ed-fonte-todos").hidden = ED.slides.length < 2 || ED.slides.every(x=>(x.esc||1) === esc);
     $("ed-desfazer").disabled = !ED.hist.length; $("ed-refazer").disabled = !ED.fut.length;
   }, 60);
 }
@@ -3122,7 +3141,10 @@ function edAcao(a, el){
     case "estrofe-nova": s.estrofes.push(estrofeVazia()); return edDesenhar({e: s.estrofes.length-1});
     case "refrao-inserir": { const r = refraoDoCanto(); if (r) s.estrofes.push({ref:true, linhas:clonar(linhasCheias(r))}); break; }
     case "juntar": if (ED.cur < ED.slides.length-1){ s.estrofes.push(...ED.slides[ED.cur+1].estrofes); ED.slides.splice(ED.cur+1, 1); } break;
-    case "quebrar": ED.slides.splice(ED.cur+1, 0, {estrofes: s.estrofes.splice(i)}); break;
+    case "quebrar": ED.slides.splice(ED.cur+1, 0, {esc: s.esc || 1, estrofes: s.estrofes.splice(i)}); break;
+    case "fonte-menos": case "fonte-mais": s.esc = Math.round(Math.max(0.6, Math.min(1.2, (s.esc || 1) + (a === "fonte-mais" ? 0.05 : -0.05))) * 100) / 100; break;
+    case "fonte-normal": s.esc = 1; break;
+    case "fonte-todos": ED.slides.forEach(x=>x.esc = s.esc || 1); break;
     case "ref": s.estrofes[i].ref = !s.estrofes[i].ref; s.estrofes[i].linhas.forEach(l=>{ if (l.cor==="rf") l.cor=""; }); break;
     case "e-del": s.estrofes.splice(i, 1); if (!s.estrofes.length) s.estrofes.push(estrofeVazia()); break;
     case "e-cima":
@@ -3242,10 +3264,11 @@ $("ed-form").addEventListener("submit", async e=>{
   const titulo = $("ed-tit").value.trim();
   if (!titulo){ $("ed-tit").focus(); return; }
   const partes = partesDoEditor();
+  const escs = ED.slides.filter(s=>textoDoSlide(s)).map(s=>s.esc || 1);
   if (!partes.length){ $("ed-conf").hidden = false; $("ed-conf").textContent = "Escreva a letra antes de salvar."; return; }
   const cifra = $("ed-cifra").value.replace(/\s+$/,"") || null;
   const rev = $("ed-revisado").checked ? {revisado_em: editando?.revisado_em || new Date().toISOString(), revisado_por: editando?.revisado_por || quemSou()} : {revisado_em:null, revisado_por:null};
-  const base = {titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev, slides_fixos:true, refrao_manual:true};
+  const base = {titulo, autor:$("ed-aut").value.trim(), partes, cifra, ...rev, slides_fixos:true, refrao_manual:true, escalas: escs.some(x=>x !== 1) ? escs : null};
   const song = editando ? {...editando, ...base} : {id:"c"+hash(norm(titulo)+"|"+Date.now()), origem:"manual", ...base};
   $("ed-save").disabled = true;
   try{ await gravarCanto(song); $("dlg").close(); }
@@ -3276,7 +3299,7 @@ function erroAmigavel(e){
 
 /* ---------- acervo ---------- */
 function aplicarSongs(rows){
-  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null, slides_fixos:!!r.slides_fixos, refrao_manual:!!r.refrao_manual}; indexar(s); return s; });
+  const all = rows.map(r=>{ const s={id:r.id, titulo:r.titulo, autor:r.autor||"", partes:[...(r.partes||[])], origem:r.origem, gravacao:r.gravacao||null, paroquia_id:r.paroquia_id??null, cifra:r.cifra||null, revisado_em:r.revisado_em||null, revisado_por:r.revisado_por||null, slides_fixos:!!r.slides_fixos, refrao_manual:!!r.refrao_manual, escalas:Array.isArray(r.escalas) ? r.escalas : null}; indexar(s); return s; });
   all.sort((a,b)=>a.titulo.localeCompare(b.titulo,"pt-BR"));
   S.songs = all; S.songById = new Map(all.map(s=>[s.id,s]));
   const nomes = [...new Set(all.map(s=>s.titulo + (s.autor ? " — " + s.autor : "")))];
@@ -3287,7 +3310,7 @@ function aplicarSongs(rows){
 async function carregarAcervo(){
   const rows=[]; const passo=1000;
   for (let i=0;;i+=passo){
-    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por,slides_fixos,refrao_manual").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
+    const {data, error} = await sb.from("musicas").select("id,titulo,autor,partes,origem,gravacao,paroquia_id,cifra,revisado_em,revisado_por,slides_fixos,refrao_manual,escalas").or(`paroquia_id.is.null,paroquia_id.eq.${PAR.id}`).order("id").range(i, i+passo-1);
     if (error){ $("acervo-info").textContent="Não consegui abrir o acervo. Recarregue a página."; return; }
     rows.push(...data); if (data.length < passo) break;
   }
@@ -3298,7 +3321,7 @@ function recarregarAcervoEmBreve(){ clearTimeout(tAcervo); tAcervo=setTimeout(ca
 
 async function gravarCanto(song){
   const antes = S.songById.get(song.id);
-  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null, slides_fixos:!!song.slides_fixos, refrao_manual:!!song.refrao_manual,
+  const body = {id:song.id, titulo:song.titulo, autor:song.autor||"", partes:song.partes, origem:song.origem||"manual", cifra:song.cifra ?? null, revisado_em:song.revisado_em ?? null, revisado_por:song.revisado_por ?? null, slides_fixos:!!song.slides_fixos, refrao_manual:!!song.refrao_manual, escalas:song.escalas ?? null,
     paroquia_id: antes ? (antes.paroquia_id ?? null) : (PAR.curadora ? null : PAR.id)};
   if (antes && antes.paroquia_id == null && !PAR.curadora){ body.id = song.id + "-" + PAR.slug; body.paroquia_id = PAR.id; } // versão local de um canto comum
   const {error} = await sb.from("musicas").upsert(body);
